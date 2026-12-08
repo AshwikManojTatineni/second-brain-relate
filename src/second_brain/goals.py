@@ -8,6 +8,7 @@ user confirms it, eligible questions can queue.
 from __future__ import annotations
 
 import hashlib
+import os
 from typing import Any
 
 from . import queries as Q
@@ -57,17 +58,20 @@ def _member_kinds(store: Store, cluster_id: str) -> dict[str, int]:
 
 
 def propose_goals(store: Store, profile: str, resolver: Any | None = None) -> list[dict[str, Any]]:
+    if os.environ.get("GOAL_SUGGESTIONS", "on").strip().lower() in ("off", "0", "false", "no"):
+        return []  # the owner sets goals by hand
     resolver = resolver or CueGoalResolver()
     proposals = []
     clusters = store.query(
         "MATCH (p:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster {status:'active', research_ready:true}) "
+        "WHERE coalesce(cl.archived,false) = false AND coalesce(cl.origin,'graph') <> 'user' "
         "RETURN cl.id AS id, cl.rep_cues AS rep_cues, cl.size AS size, cl.recency AS recency, cl.revision AS revision",
         {"p": profile},
     )
     for cl in clusters:
         cards = store.query(Q.GET_GOAL_CONTEXT, {"profile": profile, "cluster": cl["id"]})
-        if any(c["status"] == "proposed" for c in cards):
-            continue
+        if any(c["status"] in ("proposed", "dismissed") for c in cards):
+            continue  # one open suggestion at a time; a dismissed one is not offered again
         current = next((c for c in cards if c["status"] == "confirmed"), None)
         proposal = resolver.propose({**cl, "member_kinds": _member_kinds(store, cl["id"])}, current)
         if proposal is None:

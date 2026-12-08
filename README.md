@@ -135,6 +135,29 @@ uv run second-brain --profile me push-neo4j --to .env --allow-private   # mirror
 
 **Observed on one real export:** 3,048 events (1,142 saves, 1,906 likes). 0 were rejected, 1,021 went to review (mostly likes with no caption), and import plus clustering took 54 s. The result was 21,642 repeat links, 147 interest clusters and 80 goal proposals. `push-neo4j` sent 87,321 rows to a local Neo4j 5 server in about 4 minutes.
 
+## You decide: your own goals, dismissing suggestions, archiving interests
+
+Suggested goals are optional. Every interest has a goal with a **tier**:
+
+- **Watch:** keep an eye on it. Answers go stale after 7 days.
+- **Learn:** understand it. Answers go stale after 90 days.
+- **Do:** build or practise it. Answers go stale after 30 days.
+
+```bash
+# your own goal; it links your existing posts that carry these topics as evidence
+uv run second-brain --profile me goal add --topics "astrophotography, telescope" --tier Do     --title "Start astrophotography" --question "Which beginner telescope works with a phone?"
+uv run second-brain --profile me goal ask <goal-or-interest> "another question of mine"
+uv run second-brain --profile me goal dismiss <goal-id>      # or: goal dismiss --all
+uv run second-brain --profile me interests                   # [you] = yours, [found] = discovered
+uv run second-brain --profile me archive "<interest label or id>" --reason "outdated"
+uv run second-brain --profile me interests --archived
+uv run second-brain --profile me restore "<interest label or id>"
+```
+
+Set `GOAL_SUGGESTIONS=off` in `.env` to stop suggestions entirely. A dismissed suggestion is not offered again. Archiving is recorded as an `ArchivedInterest` with its cues. A rebuild keeps the interest archived, and if clustering later forms a new cluster on the same cues (Jaccard >= 0.5), that cluster is archived too. Archived interests produce no goals and no research. Interests you create are never reshaped or marked stale by clustering. The Muse connector exposes the same controls: `add_goal`, `ask_question`, `dismiss_suggestion`, `archive_interest`, `restore_interest` and `list_interests`.
+
+**Observed on the same real export (scratch copy):** an owner goal on astrophotography linked 53 existing posts. Archiving the NFT interest (95 posts) held through a 44 s full rebuild. Dismissing the other 79 suggestions left 0 proposed after the rebuild. Restore brought the interest and its goal back.
+
 ## Muse connector (MCP): the loop back into Muse
 
 `serve` exposes `POST /mcp`, an MCP server over streamable HTTP that returns JSON. Muse can add it as a custom connector. It is disabled until `INGEST_TOKEN` is set and requires `Authorization: Bearer <INGEST_TOKEN>`. The profile comes from `SECOND_BRAIN_PROFILE`, never from a call.
@@ -215,7 +238,7 @@ Add `--json` for machine-readable output. The browser view (`serve`, loopback on
 uv run pytest
 ```
 
-Observed on Windows 11, Python 3.12, `relate-db==1.5.0`, `google-genai==3.8.0`: **65 passed**. The suite covers store reopen, idempotent replay, invalid rows, the field allow-list, CSV/JSON/JSONL input, cross-source deduplication, unsave transitions, undated chronology, the review queue, deletion, two demo profiles with different interests, an isolated like, broad-tag separation, the same post counted once, weak-chaining refusal, signal removal leading to stale, an unseen domain (ceramics CSV), goal revision, both taste heads under one contract, a head swap by configuration only, fallback, promotion and rollback, one vote changing the ranking, profile isolation, the verifier cases, disputed and stale gaps, Unknown leading to an open question, retry without duplicates, egress canary and approval, provider failure, missing and invalid keys, goal change mid-run, trace after restart, the web view and ingress, `.env` ignore rules, and fixture hygiene.
+Observed on Windows 11, Python 3.12, `relate-db==1.5.0`, `google-genai==3.8.0`: **68 passed**. The suite covers store reopen, idempotent replay, invalid rows, the field allow-list, CSV/JSON/JSONL input, cross-source deduplication, unsave transitions, undated chronology, the review queue, deletion, two demo profiles with different interests, an isolated like, broad-tag separation, the same post counted once, weak-chaining refusal, signal removal leading to stale, an unseen domain (ceramics CSV), goal revision, both taste heads under one contract, a head swap by configuration only, fallback, promotion and rollback, one vote changing the ranking, profile isolation, the verifier cases, disputed and stale gaps, Unknown leading to an open question, retry without duplicates, egress canary and approval, provider failure, missing and invalid keys, goal change mid-run, trace after restart, the web view and ingress, `.env` ignore rules, and fixture hygiene.
 
 `uv run second-brain demo --replay` was run end to end and exited 0.
 

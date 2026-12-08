@@ -85,6 +85,32 @@ TOOLS: list[dict[str, Any]] = [
      "inputSchema": {"type": "object", "required": ["left", "right", "winner"],
                      "properties": {"left": {"type": "string"}, "right": {"type": "string"},
                                     "winner": {"type": "string", "enum": ["left", "right"]}}}},
+    {"name": "add_goal",
+     "description": "Create a goal the user defines themselves (no suggestion needed): topics, tier "
+                    "(Watch = keep an eye on, Learn = understand, Do = build/practise), optional title and questions.",
+     "inputSchema": {"type": "object", "required": ["topics"],
+                     "properties": {"topics": {"type": "array", "items": {"type": "string"}},
+                                    "title": {"type": "string"},
+                                    "tier": {"type": "string", "enum": ["Watch", "Learn", "Do"], "default": "Learn"},
+                                    "questions": {"type": "array", "items": {"type": "string"}}}}},
+    {"name": "ask_question",
+     "description": "Add the user's own research question under a goal or interest (id or label).",
+     "inputSchema": {"type": "object", "required": ["ref", "text"],
+                     "properties": {"ref": {"type": "string"}, "text": {"type": "string"}}}},
+    {"name": "dismiss_suggestion",
+     "description": "Dismiss a suggested goal the user does not want, or all suggestions with all=true.",
+     "inputSchema": {"type": "object", "properties": {"goal_id": {"type": "string"}, "all": {"type": "boolean"}}}},
+    {"name": "archive_interest",
+     "description": "Archive an interest the user says is outdated. It stops generating goals and research, "
+                    "and stays archived across rebuilds until restored.",
+     "inputSchema": {"type": "object", "required": ["ref"],
+                     "properties": {"ref": {"type": "string"}, "reason": {"type": "string"}}}},
+    {"name": "restore_interest",
+     "description": "Restore an archived interest.",
+     "inputSchema": {"type": "object", "required": ["ref"], "properties": {"ref": {"type": "string"}}}},
+    {"name": "list_interests",
+     "description": "Current interests (found from activity or set by the user), or archived ones.",
+     "inputSchema": {"type": "object", "properties": {"archived": {"type": "boolean"}}}},
 ]
 
 
@@ -147,6 +173,23 @@ def call_tool(store: Store, settings: Settings, name: str, args: dict[str, Any])
             return pipeline.record_vote(store, settings, args["left"], args["right"], args["winner"])
         except (KeyError, ValueError) as exc:
             raise ToolError(str(exc)) from None
+    if name in ("add_goal", "ask_question", "dismiss_suggestion", "archive_interest", "restore_interest", "list_interests"):
+        from . import interests
+        try:
+            if name == "add_goal":
+                return interests.add_user_goal(store, settings.profile, args.get("title") or "", list(args.get("topics") or []),
+                                               args.get("tier") or "Learn", list(args.get("questions") or []))
+            if name == "ask_question":
+                return {"question": interests.ask(store, settings.profile, args["ref"], args["text"])}
+            if name == "dismiss_suggestion":
+                return {"dismissed": interests.dismiss(store, settings.profile, args.get("goal_id"), bool(args.get("all")))}
+            if name == "archive_interest":
+                return interests.archive(store, settings.profile, args["ref"], args.get("reason"))
+            if name == "restore_interest":
+                return interests.restore(store, settings.profile, args["ref"])
+            return interests.list_interests(store, settings.profile, bool(args.get("archived")))
+        except (KeyError, ValueError) as exc:
+            raise ToolError(str(exc.args[0] if exc.args else exc)) from None
     raise ToolError(f"unknown tool {name}")
 
 

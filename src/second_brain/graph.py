@@ -264,7 +264,8 @@ def recluster(store: Store, settings: Settings, touched: set[str], today: date |
         scope = {r["id"] for r in store.query(
             "MATCH (:Activity {active:true})-[:ON_CONTENT]->(c:Content) RETURN DISTINCT c.id AS id")} | set(touched)
         old_clusters = [r["id"] for r in store.query(
-            "MATCH (:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster) RETURN cl.id AS id", {"p": profile})]
+            "MATCH (:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster) "
+            "WHERE coalesce(cl.origin,'graph') <> 'user' RETURN cl.id AS id", {"p": profile})]
     else:
         scope, olds = set(touched), set()
         ids = sorted(touched)
@@ -294,7 +295,8 @@ def recluster(store: Store, settings: Settings, touched: set[str], today: date |
             old[row["id"]] = row
     # Also consider every persisted cluster as a reuse candidate for stable ids.
     for row in store.query(
-        "MATCH (p:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster) WHERE NOT cl.id IN $ids "
+        "MATCH (p:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster) "
+        "WHERE NOT cl.id IN $ids AND coalesce(cl.origin,'graph') <> 'user' "
         "RETURN cl.id AS id, cl.revision AS rev, cl.members_sig AS sig, cl.member_content AS members",
         {"p": profile, "ids": old_clusters},
     ):
@@ -396,6 +398,8 @@ def update(store: Store, settings: Settings, touched: set[str], today: date | No
     links = relink(store, settings, touched)
     changed = recluster(store, settings, touched, today)
     refresh_cue_support(store)
+    from .interests import apply_archives
+    apply_archives(store, settings.profile)
     return {"links": links, "changed_clusters": changed}
 
 

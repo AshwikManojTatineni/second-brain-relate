@@ -54,6 +54,18 @@ def test_connector_loop(tmp_path):
         err, msg = tool(c, "nope")
         assert err
 
+        err, g = tool(c, "add_goal", {"topics": ["slam"], "tier": "Do", "questions": ["Best indoor SLAM kit?"]})
+        assert not err and g["evidence"] == 4
+        cl = prof["clusters"][0]["id"]
+        err, out = tool(c, "archive_interest", {"ref": cl})
+        assert not err and out["archived"] == cl
+        err, rows = tool(c, "list_interests", {"archived": True})
+        assert [r["id"] for r in rows] == [cl]
+        err, out = tool(c, "restore_interest", {"ref": cl})
+        assert not err
+        err, msg = tool(c, "archive_interest", {"ref": "no such thing"})
+        assert err
+
 
 SAMPLE = """<html><body><main class="_a706" role="main">
 <div class="pam"><table><tr><td colspan="2" class="_a6_q">URL<div><a target="_blank" href="https://www.instagram.com/reel/AAA111/">x</a></div></td></tr>

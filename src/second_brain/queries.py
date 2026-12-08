@@ -50,6 +50,7 @@ RETURN DISTINCT n.id AS id
 GET_CLUSTER_MEMBERSHIP = """
 MATCH (c:Content) WHERE c.id IN $ids
 MATCH (c)<-[:ON_CONTENT]-(:Activity)<-[:HAS_MEMBER]-(cl:InterestCluster)-[:HAS_MEMBER]->(:Activity)-[:ON_CONTENT]->(m:Content)
+WHERE coalesce(cl.origin,'graph') <> 'user'
 RETURN DISTINCT cl.id AS id, m.id AS member
 """
 
@@ -60,9 +61,9 @@ OPTIONAL MATCH (cl)-[m:HAS_MEMBER]->(a:Activity)-[:ON_CONTENT]->(c:Content)
 RETURN cl.id AS id, cl.label AS label, cl.kind AS kind, cl.rep_cues AS rep_cues, cl.size AS size,
        cl.days AS days, cl.first_day AS first_day, cl.latest_day AS latest_day, cl.score AS score,
        cl.coherence AS coherence, cl.research_ready AS research_ready, cl.status AS status,
-       cl.revision AS revision,
+       cl.revision AS revision, coalesce(cl.archived,false) AS archived, coalesce(cl.origin,'graph') AS origin,
        collect(DISTINCT {activity:a.id, action:a.action, day:a.day, title:c.title, role:m.role}) AS members
-ORDER BY cl.status, cl.score DESC
+ORDER BY coalesce(cl.archived,false), cl.status, cl.score DESC
 """
 
 EVIDENCE_PATHS = """
@@ -87,7 +88,7 @@ ORDER BY g.status, g.revision DESC
 FIND_RESEARCH_GAPS = """
 MATCH (p:Profile {id:$profile})-[:HAS_GOAL]->(g:GoalCard {status:'confirmed'})-[:FOR_CLUSTER]->(cl:InterestCluster)
 MATCH (cl)-[:MOTIVATES]->(q:Question)
-WHERE q.status IN ['open','stale','disputed'] AND cl.status = 'active'
+WHERE q.status IN ['open','stale','disputed'] AND cl.status = 'active' AND coalesce(cl.archived,false) = false
 OPTIONAL MATCH (q)-[:ANSWERED_BY]->(c:Claim {status:'verified'})
 RETURN q.id AS id, q.text AS text, q.status AS status, q.priority AS priority, q.kind AS kind,
        q.cues AS cues, cl.id AS cluster_id, cl.score AS cluster_score, cl.label AS cluster_label,

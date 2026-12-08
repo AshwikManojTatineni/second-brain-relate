@@ -177,6 +177,54 @@ def cmd_confirm(s: Settings, a) -> int:
     return 0
 
 
+def cmd_goal(s: Settings, a) -> int:
+    """Owner-made goals: add, ask, dismiss. No suggestion needed."""
+    from . import interests
+    with _open(s) as st:
+        try:
+            if a.goal_cmd == "add":
+                out = interests.add_user_goal(st, s.profile, a.title or "", _split(a.topics), a.tier, a.question)
+            elif a.goal_cmd == "ask":
+                out = {"question": interests.ask(st, s.profile, a.ref, a.text)}
+            else:
+                out = {"dismissed": interests.dismiss(st, s.profile, a.goal, a.all)}
+        except (KeyError, ValueError) as exc:
+            print(f"error: {exc.args[0] if exc.args else exc}")
+            return EXIT_USAGE
+    _print(out, a.json)
+    return 0
+
+
+def cmd_interests(s: Settings, a) -> int:
+    from . import interests
+    with _open(s) as st:
+        rows = interests.list_interests(st, s.profile, a.archived)
+    if a.json:
+        _print(rows, True)
+        return 0
+    print(f"{'archived' if a.archived else 'current'} interests: {len(rows)}")
+    for r in rows:
+        mark = "you" if r["origin"] == "user" else "found"
+        print(f"  [{mark:<5}] {r['id']}  {r['label']}  size={r['size']} last={r['latest_day']}  {', '.join(r['goals'])}")
+    return 0
+
+
+def cmd_archive(s: Settings, a) -> int:
+    from . import interests
+    with _open(s) as st:
+        try:
+            out = interests.archive(st, s.profile, a.ref, a.reason) if a.cmd == "archive"                 else interests.restore(st, s.profile, a.ref)
+        except KeyError as exc:
+            print(f"error: {exc.args[0]}")
+            return EXIT_USAGE
+    _print(out, a.json)
+    return 0
+
+
+def _split(text: str | None) -> list[str]:
+    return [t.strip() for t in (text or "").replace(";", ",").split(",") if t.strip()]
+
+
 def cmd_gaps(s: Settings, a) -> int:
     with _open(s) as st:
         r = pipeline.rank_gaps(st, s)
@@ -464,6 +512,26 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("goal")
     sp.add_argument("--title")
     sp.add_argument("--tier", choices=["Watch", "Learn", "Do"])
+    sp = sub.add_parser("goal", help="set your own goals: add / ask / dismiss suggestions")
+    gs = sp.add_subparsers(dest="goal_cmd", required=True)
+    gp = gs.add_parser("add", help="add a goal of your own (no suggestion needed)")
+    gp.add_argument("--topics", required=True, help="comma-separated topics, e.g. 'astrophotography, telescopes'")
+    gp.add_argument("--title")
+    gp.add_argument("--tier", choices=["Watch", "Learn", "Do"], default="Learn")
+    gp.add_argument("--question", action="append", help="your own research question (repeatable)")
+    gp = gs.add_parser("ask", help="add your own question under a goal or interest")
+    gp.add_argument("ref", help="goal id, interest id or interest label")
+    gp.add_argument("text")
+    gp = gs.add_parser("dismiss", help="dismiss a suggested goal (or --all suggestions)")
+    gp.add_argument("goal", nargs="?")
+    gp.add_argument("--all", action="store_true")
+    sp = sub.add_parser("interests", help="current interests (or --archived)")
+    sp.add_argument("--archived", action="store_true")
+    sp = sub.add_parser("archive", help="archive an outdated interest; rebuilds keep it archived")
+    sp.add_argument("ref", help="interest id, label or goal id")
+    sp.add_argument("--reason")
+    sp = sub.add_parser("restore", help="restore an archived interest")
+    sp.add_argument("ref")
     sub.add_parser("gaps", help="ranked open/stale/disputed questions")
     sp = sub.add_parser("research", help="research the top gap")
     g = sp.add_mutually_exclusive_group(required=True)
@@ -511,6 +579,7 @@ COMMANDS = {
     "research": cmd_research, "brief": cmd_brief, "trace": cmd_trace, "ab": cmd_ab, "vote": cmd_vote,
     "head": cmd_head, "delete": cmd_delete, "query": cmd_query, "audit": cmd_audit, "serve": cmd_serve,
     "push-neo4j": cmd_push, "demo": cmd_demo,
+    "goal": cmd_goal, "interests": cmd_interests, "archive": cmd_archive, "restore": cmd_archive,
 }
 
 
