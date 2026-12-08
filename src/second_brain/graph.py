@@ -21,6 +21,7 @@ from .tagging import FEATURE_VERSION, is_generic
 ACTION_WEIGHT = {"save": 1.0, "capture": 0.8, "revisit": 0.6, "like": 0.5, "share": 0.35}
 ANCHOR_COVERAGE = 0.75  # a representative cue must appear in >= 75% of members
 NEIGHBOR_LIMIT = 200
+FULL_SCOPE_AT = 300  # touched items beyond which recluster scopes the whole active graph
 
 
 @dataclass
@@ -257,9 +258,23 @@ def recluster(store: Store, settings: Settings, touched: set[str], today: date |
     profile = settings.profile
     if not touched:
         return []
-    ctx = store.one(Q.GET_CLUSTER_CONTEXT, {"ids": sorted(touched)}) or {"ids": [], "clusters": []}
-    scope = {i for i in ctx["ids"] if i} | set(touched)
-    old_clusters = [c for c in ctx["clusters"] if c]
+    if len(touched) > FULL_SCOPE_AT:
+        # A bulk import touches most of the graph; walking 3-hop neighbourhoods from every
+        # item costs more than taking the whole active graph as scope.
+        scope = {r["id"] for r in store.query(
+            "MATCH (:Activity {active:true})-[:ON_CONTENT]->(c:Content) RETURN DISTINCT c.id AS id")} | set(touched)
+        old_clusters = [r["id"] for r in store.query(
+            "MATCH (:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster) RETURN cl.id AS id", {"p": profile})]
+    else:
+        scope, olds = set(touched), set()
+        ids = sorted(touched)
+        for i in range(0, len(ids), 50):
+            part = {"ids": ids[i:i + 50]}
+            scope |= {r["id"] for r in store.query(Q.GET_CLUSTER_NEIGHBORS, part) if r["id"]}
+            for r in store.query(Q.GET_CLUSTER_MEMBERSHIP, part):
+                olds.add(r["id"])
+                scope.add(r["member"])
+        old_clusters = sorted(olds)
     items = _load_items(store, sorted(scope))
     edge_rows = store.query(
         "MATCH (a:Activity)-[r:REPEATED_CUE_IN]->(b:Activity), (a)-[:ON_CONTENT]->(ca:Content), (b)-[:ON_CONTENT]->(cb:Content) "

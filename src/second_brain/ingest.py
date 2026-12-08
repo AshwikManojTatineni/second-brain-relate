@@ -379,6 +379,15 @@ def _apply_undo(tx, profile, ev, cid, act_id, report, batch_id) -> None:
 
 
 def import_file(store: Store, profile: str, path: Path, trusted_origin: str | None = None) -> ImportReport:
+    from . import meta_export
+    if Path(path).is_dir() or Path(path).suffix.lower() == ".html":
+        try:
+            raws = meta_export.parse_export(Path(path))
+        except ValueError as exc:
+            report = ImportReport(batch_id="batch-invalid", source=Path(path).name, rejected=1)
+            report.reasons.append(str(exc))
+            return report
+        return import_events(store, profile, raws, str(path), trusted_origin or "accounts_center")
     text = Path(path).read_text(encoding="utf-8")
     try:
         raws = parse_payload(text, Path(path).name)

@@ -121,6 +121,38 @@ uv run second-brain --profile me watch            # default inbox: data/me/inbox
 
 > For Instagram activity you can access and verify, return a JSONL file matching the supplied version-1 schema. Include only saves, likes, shares or revisits you can explicitly identify. Use null for missing optional values, and report inaccessible categories separately. Include the post's public title or short topic hints if available. Omit messages, recipients, account handles, credentials and tracking parameters. Mark records without a verified action as `capture` only when I explicitly select the content for capture. If an authenticated destination is already configured and I authorize delivery, send this same batch there. Otherwise present the file for manual import.
 
+## Your real Instagram data (Meta "Download your information", HTML)
+
+Point `import` at the unzipped export folder. Only three files are read: `saved/saved_posts.html` (saves), `likes/liked_posts.html` (likes) and `saved/saved_collections.html` (your collection names become user tags, the strongest cue). The parser never opens messages, contacts, logins, devices, ads or search history, and it drops owner handles. Hashtags become topic hints, with engagement-bait tags (`#viral`, `#fyp`, ...) removed. Export times carry no zone and are read as UTC.
+
+```bash
+uv run second-brain --profile me import path/to/instagram-export   # folder, its instagram/ folder, or one of the .html files
+uv run second-brain --profile me clusters
+uv run second-brain --profile me push-neo4j --to .env --allow-private   # mirror into a self-hosted Neo4j or AuraDB
+```
+
+`relate push` reads `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` and `NEO4J_DATABASE` from the env file. Use `neo4j://127.0.0.1:7687` for a local server, or the `neo4j+s://` URI of an AuraDB instance. Keep the export folder outside git (`mydata/` is ignored).
+
+**Observed on one real export:** 3,048 events (1,142 saves, 1,906 likes). 0 were rejected, 1,021 went to review (mostly likes with no caption), and import plus clustering took 54 s. The result was 21,642 repeat links, 147 interest clusters and 80 goal proposals. `push-neo4j` sent 87,321 rows to a local Neo4j 5 server in about 4 minutes.
+
+## Muse connector (MCP): the loop back into Muse
+
+`serve` exposes `POST /mcp`, an MCP server over streamable HTTP that returns JSON. Muse can add it as a custom connector. It is disabled until `INGEST_TOKEN` is set and requires `Authorization: Bearer <INGEST_TOKEN>`. The profile comes from `SECOND_BRAIN_PROFILE`, never from a call.
+
+| Tool | Direction |
+|---|---|
+| `push_instagram_activity` | Muse sends verified saves and likes in the version-1 contract. They are linked and clustered immediately. |
+| `get_taste_profile`, `get_goals`, `confirm_goal` | Muse reads the interests the graph discovered and confirms goals with you. |
+| `next_research_questions`, `run_research` | Muse reads the ranked open questions and runs cited research. `approve=true` is accepted only after you say yes. |
+| `get_briefs` | Muse reads the cited briefs. |
+| `get_preference_pair`, `record_preference` | Muse asks you A-or-B, and the vote is stored as `Feedback` in Relate. With `TASTE_HEAD=bradley_terry_v1`, the head retrains on every vote: this is the self-learning step. |
+
+```bash
+uv run second-brain --profile me serve --port 8765     # loopback only
+```
+
+Muse runs on Meta's servers, so it needs a public HTTPS URL. Put an HTTPS tunnel or reverse proxy in front of the loopback port, and register `https://<your-host>/mcp` with the bearer token as the connector credential. Anything a tool returns is then visible to Muse. Whether this account's Muse accepts MCP custom connectors and bearer auth has **not** been verified (Meta's help page did not render for automated reading). File import remains the verified path.
+
 ## Graph model (Relate)
 
 | Path | Decision |
@@ -183,11 +215,11 @@ Add `--json` for machine-readable output. The browser view (`serve`, loopback on
 uv run pytest
 ```
 
-Observed on Windows 11, Python 3.12, `relate-db==1.5.0`, `google-genai==3.8.0`: **63 passed**. The suite covers store reopen, idempotent replay, invalid rows, the field allow-list, CSV/JSON/JSONL input, cross-source deduplication, unsave transitions, undated chronology, the review queue, deletion, two demo profiles with different interests, an isolated like, broad-tag separation, the same post counted once, weak-chaining refusal, signal removal leading to stale, an unseen domain (ceramics CSV), goal revision, both taste heads under one contract, a head swap by configuration only, fallback, promotion and rollback, one vote changing the ranking, profile isolation, the verifier cases, disputed and stale gaps, Unknown leading to an open question, retry without duplicates, egress canary and approval, provider failure, missing and invalid keys, goal change mid-run, trace after restart, the web view and ingress, `.env` ignore rules, and fixture hygiene.
+Observed on Windows 11, Python 3.12, `relate-db==1.5.0`, `google-genai==3.8.0`: **65 passed**. The suite covers store reopen, idempotent replay, invalid rows, the field allow-list, CSV/JSON/JSONL input, cross-source deduplication, unsave transitions, undated chronology, the review queue, deletion, two demo profiles with different interests, an isolated like, broad-tag separation, the same post counted once, weak-chaining refusal, signal removal leading to stale, an unseen domain (ceramics CSV), goal revision, both taste heads under one contract, a head swap by configuration only, fallback, promotion and rollback, one vote changing the ranking, profile isolation, the verifier cases, disputed and stale gaps, Unknown leading to an open question, retry without duplicates, egress canary and approval, provider failure, missing and invalid keys, goal change mid-run, trace after restart, the web view and ingress, `.env` ignore rules, and fixture hygiene.
 
 `uv run second-brain demo --replay` was run end to end and exited 0.
 
-**Credential-dependent checks not yet run:** the live `demo --live` command has not run against the real Gemini API in this environment, because no key was configured. The model id `gemini-3.8-flash` has not been validated live either. Before recording, run `uv run second-brain demo --live` with your key and record the result here. Gemini's error paths (missing key, rejected key, quota, model not found) are covered by tests with the SDK stubbed.
+**Credential-dependent checks:** with a real key, `gemini-3.8-flash` answered plain generation calls. Every call with Google Search grounding returned HTTP 429 (quota exhausted) on 3.8, 3.7 and 3.5 Flash and on 3.1 Flash-Lite. Live research therefore stopped cleanly and recorded a failed run, with nothing marked successful. Grounded research needs a project with grounding quota (usually billing enabled). Before recording, run `uv run second-brain demo --live` with your key and record the result here. Gemini's error paths (missing key, rejected key, quota, model not found) are covered by tests with the SDK stubbed.
 
 ## Disclosures
 

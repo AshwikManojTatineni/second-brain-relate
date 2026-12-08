@@ -16,7 +16,7 @@ from typing import Any
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 
-from . import egress, goals, graph, ingest, pipeline
+from . import egress, goals, graph, ingest, muse_connector, pipeline
 from . import queries as Q
 from .config import Settings, redact
 from .research import ProviderError
@@ -141,5 +141,8 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
         upd = graph.update(st, settings, report.touched_content)
         goals.propose_goals(st, settings.profile)
         return {**report.as_dict(), "links": upd["links"]}
+
+    # Muse custom connector (MCP over streamable HTTP, bearer-token gated).
+    app.include_router(muse_connector.router(lambda: st, settings))
 
     return app

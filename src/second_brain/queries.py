@@ -41,6 +41,18 @@ RETURN collect(DISTINCT c.id) + collect(DISTINCT n.id) + collect(DISTINCT m.id) 
        collect(DISTINCT cl.id) AS clusters
 """
 
+GET_CLUSTER_NEIGHBORS = """
+MATCH (c:Content) WHERE c.id IN $ids
+MATCH (c)<-[:ON_CONTENT]-(:Activity)-[:REPEATED_CUE_IN*1..3]-(:Activity)-[:ON_CONTENT]->(n:Content)
+RETURN DISTINCT n.id AS id
+"""
+
+GET_CLUSTER_MEMBERSHIP = """
+MATCH (c:Content) WHERE c.id IN $ids
+MATCH (c)<-[:ON_CONTENT]-(:Activity)<-[:HAS_MEMBER]-(cl:InterestCluster)-[:HAS_MEMBER]->(:Activity)-[:ON_CONTENT]->(m:Content)
+RETURN DISTINCT cl.id AS id, m.id AS member
+"""
+
 CLUSTER_DETAIL = """
 MATCH (p:Profile {id:$profile})-[:HAS_INTEREST]->(cl:InterestCluster)
 WHERE $cluster IS NULL OR cl.id = $cluster

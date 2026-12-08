@@ -122,6 +122,14 @@ def question_templates(cluster: dict[str, Any], tier: str) -> list[tuple[str, st
     pair = f"{cues[0]} and {cues[1]}" if len(cues) > 1 else a
     kind = cluster.get("kind")
     out: list[tuple[str, str, float]] = []
+    social = set(cluster.get("member_kinds") or {}) <= {"reel", "post", "unknown"} and bool(cluster.get("member_kinds"))
+    if social and tier != "Do" and kind not in ("aesthetic",):
+        # Interests discovered from feed activity (reels/posts), not maker projects.
+        out.append(("identify", f"What are the key ideas, best long-form resources and notable recent developments in {a}?", 0.9))
+        out.append(("deepen", f"What are good next steps to go deeper into {a} beyond short-form social media?", 0.7))
+        if len(cues) > 1:
+            out.append(("combine", f"Where do {cues[0]} and {cues[1]} overlap, and what connects them?", 0.6))
+        return out
     if kind in ("aesthetic", "combination"):
         out.append(("identify", f"What are the defining traits and common names for designs combining {pair}, "
                                  f"and how are they made?", 0.9))
@@ -146,6 +154,7 @@ def derive_questions(store: Store, cluster_id: str) -> list[str]:
     )
     if not cl:
         return []
+    cl["member_kinds"] = _member_kinds(store, cluster_id)
     created = []
     for kind, text, priority in question_templates(cl, cl["tier"]):
         qid = "q-" + hashlib.sha1(f"{cluster_id}|{kind}|{text}".encode()).hexdigest()[:12]
