@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Brain with Relate</title>
+<style>
+  :root { --bg:#f7f7f5; --card:#fff; --ink:#1d1d1f; --mute:#6b6b70; --line:#e3e3e0; --accent:#2f6fde; --ok:#1f8a4c; --warn:#b26b00; --bad:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); background:var(--card); display:flex; gap:16px; align-items:baseline; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; }
+  .pill { font-size:12px; padding:2px 8px; border-radius:99px; background:#eef2fb; color:var(--accent); }
+  nav { display:flex; gap:4px; padding:8px 24px; background:var(--card); border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  nav button { border:0; background:none; padding:6px 12px; border-radius:6px; cursor:pointer; font:inherit; color:var(--mute); }
+  nav button.on { background:#eef2fb; color:var(--accent); font-weight:600; }
+  main { padding:20px 24px; max-width:1200px; }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:12px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .mute { color:var(--mute); font-size:12px; }
+  table { border-collapse:collapse; width:100%; } td, th { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); font-size:13px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 7px; border-radius:4px; background:#f0f0ee; margin:1px; }
+  .s-verified,.s-answered,.s-confirmed,.s-completed { color:var(--ok); } .s-pending_review,.s-proposed,.s-disputed,.s-stale { color:var(--warn); } .s-failed,.s-rejected { color:var(--bad); }
+  button.act { border:1px solid var(--accent); background:var(--accent); color:#fff; padding:6px 12px; border-radius:6px; cursor:pointer; font:inherit; }
+  button.ghost { border:1px solid var(--line); background:#fff; color:var(--ink); padding:6px 12px; border-radius:6px; cursor:pointer; font:inherit; }
+  pre { white-space:pre-wrap; background:#fafaf8; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:12.5px; }
+  svg text { font-size:11px; fill:var(--ink); }
+  .ab { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .ab .card { cursor:pointer; } .ab .card:hover { border-color:var(--accent); }
+</style>
+</head>
+<body>
+<header><h1>Second Brain with Relate</h1><span id="prof" class="pill"></span><span id="head" class="mute"></span></header>
+<nav id="tabs"></nav>
+<main>
+  <section id="inbox"></section>
+  <section id="graph"></section>
+  <section id="goals"></section>
+  <section id="research"></section>
+  <section id="brief"></section>
+</main>
+<script>
+const TABS = [["inbox","Inbox"],["graph","Activity → cluster graph"],["goals","Topics & goals"],["research","Research trace"],["brief","Cited brief & A/B"]];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S = null;
+function tabs() {
+  $("tabs").innerHTML = TABS.map(([id, label], i) => `<button data-t="${id}" class="${i? "":"on"}">${label}</button>`).join("");
+  $("tabs").onclick = (e) => { const t = e.target.dataset.t; if (!t) return;
+    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+    document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t)); };
+  $("inbox").classList.add("on");
+}
+async function load() {
+  S = await (await fetch("/api/state")).json();
+  $("prof").textContent = `${S.profile} · ${S.mode}`;
+  $("head").textContent = `taste head: ${S.head.active}` + (S.head.fallback ? ` (${S.head.fallback})` : "");
+  renderInbox(); renderGoals(); renderResearch(); renderBrief(); renderGraph();
+}
+function renderInbox() {
+  $("inbox").innerHTML = `
+  <div class="card"><b>Import batches</b><table><tr><th>file</th><th>accepted</th><th>duplicate</th><th>rejected</th><th>review</th><th>reasons (redacted)</th></tr>
+  ${S.batches.map(b => `<tr><td>${esc(b.source)}</td><td>${b.accepted}</td><td>${b.duplicate}</td><td>${b.rejected}</td><td>${b.review}</td><td class="mute">${esc((b.reasons||[]).join("; "))}</td></tr>`).join("")}</table></div>
+  <div class="card"><b>Review queue</b> ${S.review.length ? "" : '<span class="mute">empty</span>'}
+  ${S.review.map(r => `<div>${esc(r.title || "(untitled)")} <span class="mute">— ${esc(r.reason)}</span></div>`).join("")}</div>
+  <div class="card"><b>Saves by topic</b><table><tr><th>topic</th><th>action</th><th>state</th><th>when</th><th>title</th></tr>
+  ${S.saves.map(r => `<tr><td>${esc(r.topic)}${r.generic? ' <span class="tag">generic</span>':''}</td><td>${r.action}</td><td>${r.active? "active":"ended"}</td><td class="mute">${esc(r.occurred_at || "undated")}</td><td>${esc(r.title)}</td></tr>`).join("")}</table></div>`;
+}
+async function renderGraph() {
+  const g = await (await fetch("/api/graph")).json();
+  const acts = g.activities, cls = g.clusters;
+  const H = Math.max(acts.length, cls.length) * 34 + 40, W = 1100, cx = 170, ax = 560;
+  const ay = {}; acts.forEach((a, i) => ay[a.id] = 30 + i * 34);
+  const cy = {}; cls.forEach((c, i) => cy[c.id] = 30 + i * ((H - 60) / Math.max(1, cls.length)) + 20);
+  let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  g.members.forEach(m => { if (cy[m.source] != null && ay[m.target] != null)
+    svg += `<line x1="${cx+120}" y1="${cy[m.source]}" x2="${ax}" y2="${ay[m.target]}" stroke="${m.role === "core" ? "#2f6fde" : "#a9c1ee"}" stroke-width="1.2"/>`; });
+  g.repeats.forEach(r => { if (ay[r.source] == null || ay[r.target] == null) return;
+    const y1 = ay[r.source], y2 = ay[r.target], bend = 40 + Math.abs(y2 - y1) * 0.35;
+    svg += `<path d="M ${ax+300} ${y1} C ${ax+300+bend} ${y1}, ${ax+300+bend} ${y2}, ${ax+300} ${y2}" fill="none" stroke="#1f8a4c" stroke-dasharray="${r.chronology === "forward" ? "0" : "4 3"}" stroke-width="1.3"><title>${esc((r.shared||[]).join(", "))} · ${r.chronology} · ${r.score}</title></path>`; });
+  cls.forEach(c => { svg += `<rect x="${cx-150}" y="${cy[c.id]-14}" width="270" height="28" rx="6" fill="${c.status === "active" ? "#eef2fb" : "#f0f0ee"}" stroke="#2f6fde"/><text x="${cx-140}" y="${cy[c.id]+4}">${esc(c.label)} (${c.score})</text>`; });
+  acts.forEach(a => { svg += `<circle cx="${ax}" cy="${ay[a.id]}" r="5" fill="${a.action === "save" ? "#2f6fde" : "#999"}"/><text x="${ax+10}" y="${ay[a.id]+4}">${esc((a.title||"(untitled)").slice(0,44))} · ${a.action} · ${a.day || "undated"}</text>`; });
+  svg += `</svg>`;
+  $("graph").innerHTML = `<div class="card"><div class="mute">Left: interest clusters. Middle: every accepted like/save (own activity node). Blue lines: HAS_MEMBER. Green arcs: REPEATED_CUE_IN (solid = earlier→later, dashed = chronology unknown). Hover an arc for shared cues.</div>${svg}</div>
+  ${S.clusters.map(c => `<div class="card"><b>${esc(c.label)}</b> <span class="tag">${c.kind}</span> <span class="s-${c.status}">${c.status}</span> ${c.research_ready ? '<span class="tag">research-ready</span>' : ""}
+   <div class="mute">distinct content ${c.size} · known days ${c.days} · ${c.first_day} → ${c.latest_day} · coherence ${c.coherence} · revision ${c.revision}</div>
+   ${(c.paths||[]).map(p => `<div class="mute">“${esc(p.from_title)}” (${p.from_day || "undated"}) ${p.chronology === "forward" ? "→" : "↔"} “${esc(p.to_title)}” (${p.to_day || "undated"}) · shared ${esc((p.shared||[]).join(", "))}</div>`).join("")}</div>`).join("")}`;
+}
+function renderGoals() {
+  $("goals").innerHTML = S.goals.map(g => `<div class="card"><div class="row"><b>${esc(g.title)}</b><span class="tag">${g.tier}</span><span class="s-${g.status}">${g.status}</span><span class="mute">rev ${g.revision}</span></div>
+   <div class="mute">cluster: ${esc(g.cluster_label)} — ${esc(g.rationale)}</div><div class="mute">public scope: ${esc((g.public_scope||[]).join(", "))}</div>
+   ${g.status === "proposed" ? `<div class="row" style="margin-top:8px"><button class="act" onclick="confirmGoal('${g.id}')">Confirm goal</button>
+     <select id="tier-${g.id}"><option>Learn</option><option>Do</option><option>Watch</option></select><button class="ghost" onclick="confirmGoal('${g.id}', true)">Confirm with tier</button></div>` : ""}</div>`).join("") || '<div class="card mute">No goals yet: clusters need 3 distinct items over 2 known days.</div>';
+  $("goals").innerHTML += `<div class="card"><b>Ranked research gaps</b>${S.gaps.map((q, i) => `<div>${i+1}. <span class="s-${q.status}">[${q.status}]</span> ${esc(q.text)} <span class="mute">score ${q.score.toFixed(2)} · ${esc(q.reasons.join(" "))}</span></div>`).join("") || '<div class="mute">No open gaps.</div>'}</div>`;
+}
+async function confirmGoal(id, withTier) {
+  const body = withTier ? {tier: $(`tier-${id}`).value} : {};
+  await fetch(`/api/goals/${id}/confirm`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); load();
+}
+function renderResearch() {
+  $("research").innerHTML = `<div class="card row"><button class="act" onclick="research('live')">Run live research</button><button class="ghost" onclick="research('replay')">Run replay (fixture)</button>
+    <label class="mute"><input type="checkbox" id="approve"> approve outbound request (private profiles)</label><span id="rstatus" class="mute"></span></div>
+    <div class="card"><b>Runs</b>${S.runs.map(r => `<div><a href="#" onclick="trace('${r.id}');return false">${r.id}</a> <span class="tag">${r.backend === "live" ? "LIVE" : "REPLAY"}</span> <span class="s-${r.status}">${r.status}</span> ${esc(r.question)} <span class="mute">${esc(r.provider)}/${esc(r.model)} ${esc(r.error || "")}</span></div>`).join("") || '<div class="mute">No runs yet.</div>'}</div>
+    <div class="card"><b>Egress audit (local)</b>${S.audit.map(a => `<div class="mute">${a.approved ? "approved" : "held"} · ${esc(a.decision)} · “${esc(a.preview.query)}” → ${esc(a.preview.provider)}</div>`).join("") || '<div class="mute">empty</div>'}</div><div id="trace"></div>`;
+}
+async function research(backend) {
+  $("rstatus").textContent = "running…";
+  const r = await fetch("/api/research", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({backend, approve: $("approve").checked})});
+  const j = await r.json(); $("rstatus").textContent = j.error ? `failed: ${j.error}` : `${j.status}${j.message ? ": " + j.message : ""}`;
+  await load(); document.querySelector('nav button[data-t="research"]').click(); if (j.run) trace(j.run);
+}
+async function trace(id) {
+  const t = await (await fetch(`/api/runs/${id}`)).json();
+  $("trace").innerHTML = `<div class="card"><b>Decision trace ${t.run}</b> <span class="tag">${t.backend === "live" ? "LIVE" : "REPLAY"}</span>
+   <div class="mute">${esc(t.provider)}/${esc(t.model)} · cluster rev ${t.cluster_revision} · goal rev ${t.goal_revision}</div>
+   <ol><li>Signals: ${t.signals.map(s => `“${esc(s.title)}” (${s.action}, ${s.day || "undated"})`).join("; ")}</li>
+   <li>Shared cues: ${t.paths.map(p => esc((p.shared||[]).join(" + "))).join(" · ")}</li>
+   <li>Cluster: ${esc(t.cluster)}</li><li>Goal: ${esc(t.goal)} [${t.tier}]</li><li>Question: ${esc(t.question)}</li>
+   <li>Evidence:<ul>${t.evidence.map(e => `<li><span class="s-${e.status}">[${e.status}/${e.rea_label}]</span> ${esc(e.text)}<div class="mute"><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.source_title)}</a> (${esc(e.locator)}) — “${esc(e.excerpt)}”</div></li>`).join("")}</ul></li></ol></div>`;
+}
+async function renderBrief() {
+  const ab = await (await fetch("/api/ab")).json();
+  $("brief").innerHTML = S.clusters.filter(c => c.brief).map(c => `<div class="card"><pre>${esc(c.brief)}</pre></div>`).join("") || '<div class="card mute">No brief yet. Run research first.</div>';
+  if (ab.left) $("brief").innerHTML += `<div class="card"><b>A/B: which should the next run research?</b> <span class="mute">(closest-to-even pair from ${ab.head})</span>
+    <div class="ab"><div class="card" onclick="vote('left')">${esc(ab.left.text)}</div><div class="card" onclick="vote('right')">${esc(ab.right.text)}</div></div></div>`;
+  window._ab = ab;
+}
+async function vote(w) {
+  await fetch("/api/ab", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({left: _ab.left.id, right: _ab.right.id, winner: w})}); load();
+}
+tabs(); load();
+</script>
+</body>
+</html>

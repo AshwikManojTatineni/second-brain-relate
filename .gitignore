@@ -1,0 +1,19 @@
+# credentials: only the placeholder template is tracked
+.env
+.env.*
+!.env.example
+*.env
+!.env.example
+# generated stores, models, inboxes and audit logs
+data/
+*.rl
+models/
+egress_audit.jsonl
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/

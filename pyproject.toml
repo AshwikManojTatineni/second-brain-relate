@@ -1,0 +1,32 @@
+[project]
+name = "second-brain"
+version = "0.1.0"
+description = "Local-first research assistant that turns Muse-delivered Instagram activity into a private taste graph in Relate"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.165.2",
+    "google-genai==3.8.0",
+    "python-dotenv==1.2.4",
+    "httpx==0.29.0",
+    "pydantic==2.14.4",
+    "relate-db==1.5.0",
+    "uvicorn==0.56.0",
+]
+
+[project.scripts]
+second-brain = "second_brain:main"
+
+[build-system]
+requires = ["uv_build>=0.10.9,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx==0.29.0",
+    "pytest==9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

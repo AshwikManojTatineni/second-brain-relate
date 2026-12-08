@@ -1,0 +1,90 @@
+{
+  "provenance": "SYNTHETIC REPLAY FIXTURE. Passages were written for this project and released under CC0. They summarize general, textbook-level knowledge and are hosted at example.org placeholder URLs. They are not quotations of real web pages and are not live research. Use `second-brain demo --live` for real grounded research.",
+  "recorded_at": "2026-12-01T00:00:00Z",
+  "license": "CC0-1.0",
+  "entries": [
+    {
+      "match": ["visual place recognition", "implement"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/vpr-pipeline",
+          "title": "Fixture: A visual place recognition pipeline",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Visual place recognition is usually framed as image retrieval. Each database image is turned into a compact global descriptor, and a query image is matched to the nearest descriptors to find the most similar previously visited place."},
+            {"locator": "paragraph 2", "text": "A common pipeline has three steps: compute a global descriptor such as NetVLAD for every reference image, retrieve the top candidates by nearest-neighbour search, then re-rank those candidates with local feature matching and geometric verification."}
+          ]
+        },
+        {
+          "url": "https://example.org/fixture/vpr-tradeoffs",
+          "title": "Fixture: Tradeoffs when deploying place recognition on robots",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Re-ranking with local features improves precision but adds latency, so small robots often keep only global retrieval or re-rank just the top few candidates."},
+            {"locator": "paragraph 2", "text": "Descriptors trained on outdoor street imagery can transfer poorly to indoor corridors, where repetitive structure makes different places look alike."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/vpr-pipeline", "locator": "paragraph 1", "evidence": "a query image is matched to the nearest descriptors to find the most similar previously visited place", "claim": "Visual place recognition matches a query image to the nearest descriptors of previously visited places.", "limitations": "Describes the retrieval framing only.", "rea_label": "Observed", "aspect": "retrieval framing", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/vpr-pipeline", "locator": "paragraph 2", "evidence": "compute a global descriptor such as NetVLAD for every reference image, retrieve the top candidates by nearest-neighbour search, then re-rank those candidates with local feature matching and geometric verification", "claim": "A common pipeline computes a global descriptor such as NetVLAD, retrieves the top candidates by nearest-neighbour search, then re-ranks them with local feature matching and geometric verification.", "limitations": "One common pipeline; others exist.", "rea_label": "Observed", "aspect": "pipeline steps", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/vpr-tradeoffs", "locator": "paragraph 1", "evidence": "Re-ranking with local features improves precision but adds latency", "claim": "Re-ranking with local features improves precision but adds latency.", "limitations": "No latency figures are given.", "rea_label": "Observed", "aspect": "re-ranking cost", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/vpr-tradeoffs", "locator": "paragraph 2", "evidence": "Descriptors trained on outdoor street imagery can transfer poorly to indoor corridors", "claim": "Indoor robots should always train their own descriptors from scratch.", "limitations": "Goes beyond the source.", "rea_label": "Inferred", "aspect": "indoor transfer", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/vpr-tradeoffs", "locator": "paragraph 2", "evidence": "", "claim": "Which open-source VPR library has the lowest memory use on embedded hardware?", "limitations": "Not covered by the sources.", "rea_label": "Unknown", "aspect": "embedded memory", "polarity": "neutral"}
+      ]
+    },
+    {
+      "match": ["visual place recognition", "failure modes"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/vpr-failures-a",
+          "title": "Fixture: Where place recognition fails",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Perceptual aliasing is the main failure mode: in long corridors with repeated doors, two different places can produce nearly identical descriptors, so retrieval returns a confident but wrong match."}
+          ]
+        },
+        {
+          "url": "https://example.org/fixture/vpr-failures-b",
+          "title": "Fixture: Lighting versus aliasing in indoor localization",
+          "passages": [
+            {"locator": "paragraph 1", "text": "In our indoor trials, lighting change between day and night caused more retrieval failures than perceptual aliasing did, which suggests illumination is the main failure mode indoors."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/vpr-failures-a", "locator": "paragraph 1", "evidence": "Perceptual aliasing is the main failure mode: in long corridors with repeated doors, two different places can produce nearly identical descriptors", "claim": "Perceptual aliasing is the main failure mode, because repeated doors in long corridors produce nearly identical descriptors for different places.", "limitations": "General statement without measurements.", "rea_label": "Observed", "aspect": "main failure mode", "polarity": "supports"},
+        {"url": "https://example.org/fixture/vpr-failures-b", "locator": "paragraph 1", "evidence": "lighting change between day and night caused more retrieval failures than perceptual aliasing did", "claim": "Lighting change between day and night caused more retrieval failures than perceptual aliasing did in indoor trials.", "limitations": "Single set of trials.", "rea_label": "Observed", "aspect": "main failure mode", "polarity": "contradicts"}
+      ]
+    },
+    {
+      "match": ["fin ray effect", "defining traits"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/fin-ray-basics",
+          "title": "Fixture: The fin ray effect in grippers",
+          "passages": [
+            {"locator": "paragraph 1", "text": "The fin ray effect describes a triangular finger with flexible outer walls joined by internal cross ribs. When an object pushes on one wall, the finger bends toward the object and wraps around it instead of pushing it away."},
+            {"locator": "paragraph 2", "text": "Fin ray fingers are commonly 3D printed in one piece from a flexible filament such as TPU, which lets the walls and ribs flex without separate hinges."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/fin-ray-basics", "locator": "paragraph 1", "evidence": "When an object pushes on one wall, the finger bends toward the object and wraps around it instead of pushing it away", "claim": "When an object pushes on one wall, a fin ray finger bends toward the object and wraps around it instead of pushing it away.", "limitations": "Qualitative description.", "rea_label": "Observed", "aspect": "defining trait", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/fin-ray-basics", "locator": "paragraph 2", "evidence": "Fin ray fingers are commonly 3D printed in one piece from a flexible filament such as TPU", "claim": "Fin ray fingers are commonly 3D printed in one piece from a flexible filament such as TPU.", "limitations": "Other materials such as cast silicone are possible.", "rea_label": "Observed", "aspect": "fabrication", "polarity": "neutral"}
+      ]
+    },
+    {
+      "match": ["fin ray effect", "workflows"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/fin-ray-printing",
+          "title": "Fixture: Printing flexible gripper fingers",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Printing TPU fingers works best with slow print speeds around 20 to 30 mm/s and a direct-drive extruder, because flexible filament buckles in long Bowden tubes."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/fin-ray-printing", "locator": "paragraph 1", "evidence": "Printing TPU fingers works best with slow print speeds around 20 to 30 mm/s and a direct-drive extruder", "claim": "Printing TPU fingers works best at slow print speeds around 20 to 30 mm/s with a direct-drive extruder.", "limitations": "Printer-dependent guidance.", "rea_label": "Observed", "aspect": "print settings", "polarity": "neutral"}
+      ]
+    }
+  ]
+}

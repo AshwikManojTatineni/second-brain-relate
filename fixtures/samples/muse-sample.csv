@@ -1,0 +1,5 @@
+schema_version,platform,origin,event_id,content_ref,action,occurred_at,title,topic_hints,content_kind,user_tags
+1,instagram,muse_export,csv-001,demo-post-301,save,2026-11-05T10:00:00Z,Crawl glaze test tiles,crawl glaze|ceramics,example,
+1,instagram,muse_export,csv-002,demo-post-302,like,2026-11-12T18:30:00Z,Lichen-like crawling glaze on a vase,crawl glaze|ceramics,example,
+1,instagram,muse_export,csv-003,demo-post-303,save,2026-11-20T09:10:00Z,Magnesium carbonate and crawling glazes,crawl glaze|glaze chemistry,explainer,
+1,instagram,muse_export,csv-004,demo-post-304,like,,Wheel throwing basics,ceramics,tutorial,
