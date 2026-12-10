@@ -106,3 +106,12 @@ def test_material_shift_proposes_goal_revision(make_profile):
     st.query("MATCH (g:GoalCard {status:'confirmed'}) SET g.public_scope=['something else']")
     props = goals.propose_goals(st, s.profile)
     assert props and props[0]["cluster"] == cl["id"] and props[0]["revision"] == 2
+
+
+def test_dense_medium_import_falls_back_to_whole_graph_scope(make_profile):
+    # 238 densely tagged posts: under FULL_SCOPE_AT, so recluster first tries the 3-hop walk, which is too big here
+    s, st = make_profile("demo-studio", "fixtures/demo/demo-studio.jsonl")
+    labels = " ".join(c["label"] for c in _clusters(st, s))
+    assert len(_clusters(st, s)) >= 4
+    for word in ("ikat", "generative", "temple"):
+        assert word in labels

@@ -85,6 +85,144 @@
       "claims": [
         {"url": "https://example.org/fixture/fin-ray-printing", "locator": "paragraph 1", "evidence": "Printing TPU fingers works best with slow print speeds around 20 to 30 mm/s and a direct-drive extruder", "claim": "Printing TPU fingers works best at slow print speeds around 20 to 30 mm/s with a direct-drive extruder.", "limitations": "Printer-dependent guidance.", "rea_label": "Observed", "aspect": "print settings", "polarity": "neutral"}
       ]
+    },
+    {
+      "match": ["ikat", "how is"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/ikat-process",
+          "title": "Fixture: How ikat is resist-dyed and woven",
+          "passages": [
+            {"locator": "paragraph 1", "text": "In ikat the pattern is dyed into the yarn before weaving. Bundles of warp or weft threads are tied tightly with thread or strips of plastic, so the bound sections resist the dye when the bundle is dipped."},
+            {"locator": "paragraph 2", "text": "After each dye bath some ties are removed and others added, building up colours one layer at a time. The dyed threads are then aligned on the loom, and the pattern appears as the cloth is woven."}
+          ]
+        },
+        {
+          "url": "https://example.org/fixture/ikat-types",
+          "title": "Fixture: Single, double and weft ikat",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Warp ikat dyes only the lengthwise threads, weft ikat dyes only the crosswise threads, and double ikat dyes both, which requires both sets to line up exactly during weaving."},
+            {"locator": "paragraph 2", "text": "The soft, feathered edges that mark ikat come from small shifts of the dyed threads on the loom; weavers often treat this blur as part of the look rather than a flaw."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/ikat-process", "locator": "paragraph 1", "evidence": "the pattern is dyed into the yarn before weaving", "claim": "In ikat the pattern is dyed into the yarn before the cloth is woven.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "resist dyeing", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/ikat-process", "locator": "paragraph 2", "evidence": "After each dye bath some ties are removed and others added, building up colours one layer at a time", "claim": "After each dye bath some ties are removed and others added, building up colours one layer at a time.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "colour layering", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/ikat-types", "locator": "paragraph 1", "evidence": "double ikat dyes both, which requires both sets to line up exactly during weaving", "claim": "Double ikat dyes both warp and weft, so both sets of threads must line up exactly while weaving.", "limitations": "Does not compare effort across regions.", "rea_label": "Observed", "aspect": "double ikat", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/ikat-types", "locator": "paragraph 2", "evidence": "small shifts of the dyed threads on the loom", "claim": "The blurred edges typical of ikat come from small shifts of the dyed threads on the loom.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "edge blur", "polarity": "neutral"}
+      ]
+    },
+    {
+      "match": ["ikat", "similar approaches"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/resist-dyeing-families",
+          "title": "Fixture: Resist-dyeing techniques compared",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Ikat, tie-dye (bandhani) and batik all use resist, but at different stages: ikat resists the yarn before weaving, bandhani ties the finished cloth, and batik blocks the cloth with wax."},
+            {"locator": "paragraph 2", "text": "Because ikat commits the pattern before weaving, it takes far longer to set up than bandhani or batik, but the pattern runs through both faces of the cloth."}
+          ]
+        },
+        {
+          "url": "https://example.org/fixture/printed-ikat",
+          "title": "Fixture: Printed and digital ikat",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Screen-printed and digitally printed fabrics can imitate the look of ikat cheaply, including its feathered edges, but the pattern sits only on the surface of the cloth."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/resist-dyeing-families", "locator": "paragraph 1", "evidence": "Ikat, tie-dye (bandhani) and batik all use resist, but at different stages: ikat resists the yarn before weaving, bandhani ties the finished cloth, and batik blocks the cloth with wax", "claim": "Ikat, bandhani and batik all use resist at different stages: ikat resists the yarn before weaving, bandhani ties the finished cloth, and batik blocks the cloth with wax.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "comparison", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/resist-dyeing-families", "locator": "paragraph 2", "evidence": "Because ikat commits the pattern before weaving, it takes far longer to set up than bandhani or batik, but the pattern runs through both faces of the cloth", "claim": "Because ikat commits the pattern before weaving, it takes far longer to set up than bandhani or batik, but the pattern runs through both faces of the cloth.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "effort", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/printed-ikat", "locator": "paragraph 1", "evidence": "Screen-printed and digitally printed fabrics can imitate the look of ikat cheaply, including its feathered edges, but the pattern sits only on the surface of the cloth", "claim": "Printed fabrics can imitate the look of ikat cheaply, but the pattern sits only on the surface of the cloth.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "imitations", "polarity": "negative"}
+      ]
+    },
+    {
+      "match": ["generative art", "how is"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/genart-basics",
+          "title": "Fixture: How generative art is made",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Generative art is made by writing a system, often a short program, that produces the artwork. The artist designs the rules and the randomness, then curates the outputs rather than drawing each mark."},
+            {"locator": "paragraph 2", "text": "Common building blocks include noise functions such as Perlin noise, particle systems that follow flow fields, recursive subdivision, and tilings such as Truchet tiles."}
+          ]
+        },
+        {
+          "url": "https://example.org/fixture/genart-tools",
+          "title": "Fixture: Tools for creative coding",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Processing and its JavaScript cousin p5.js are popular starting points because a sketch can draw to the screen in a few lines. Fragment shaders run on the GPU and suit textures that change every frame."},
+            {"locator": "paragraph 2", "text": "Pen plotters turn vector output into physical drawings, which pushes artists toward single continuous lines and careful path ordering."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/genart-basics", "locator": "paragraph 1", "evidence": "The artist designs the rules and the randomness, then curates the outputs", "claim": "In generative art the artist designs rules and randomness and then curates the outputs, instead of drawing each mark.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "method", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/genart-basics", "locator": "paragraph 2", "evidence": "Perlin noise, particle systems that follow flow fields, recursive subdivision, and tilings such as Truchet tiles", "claim": "Common generative techniques include noise, flow-field particles, recursive subdivision and Truchet tilings.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "techniques", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/genart-tools", "locator": "paragraph 1", "evidence": "p5.js are popular starting points because a sketch can draw to the screen in a few lines", "claim": "Processing and p5.js are popular starting points because a sketch draws to the screen in a few lines.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "tools", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/genart-tools", "locator": "paragraph 2", "evidence": "pushes artists toward single continuous lines and careful path ordering", "claim": "Plotting work pushes generative artists toward continuous lines and careful path ordering.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "plotters", "polarity": "neutral"}
+      ]
+    },
+    {
+      "match": ["generative art", "similar approaches"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/genart-neighbours",
+          "title": "Fixture: Generative art and its neighbours",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Algorithmic textile design, procedural generation in games and AI image generation all produce images from systems. Procedural and generative art expose their rules, while AI image models learn patterns from large image collections."},
+            {"locator": "paragraph 2", "text": "Textile repeats are a close cousin of generative tiling: both build a large surface from a small rule-bound unit, which is why coders often borrow motifs from weaving traditions."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/genart-neighbours", "locator": "paragraph 1", "evidence": "Procedural and generative art expose their rules, while AI image models learn patterns from large image collections", "claim": "Generative and procedural art use explicit rules, while AI image models learn patterns from large collections of images.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "comparison", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/genart-neighbours", "locator": "paragraph 2", "evidence": "both build a large surface from a small rule-bound unit", "claim": "Textile repeats and generative tilings both build a large surface from a small rule-bound unit.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "textiles", "polarity": "neutral"}
+      ]
+    },
+    {
+      "match": ["sacred geometry", "how is"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/temple-plan",
+          "title": "Fixture: Geometry in temple planning",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Many Hindu temple plans start from a square grid called the vastu purusha mandala, divided into 64 or 81 cells. The central cells hold the sanctum and the outer rings set out the walls and halls."},
+            {"locator": "paragraph 2", "text": "Proportions are repeated at several scales: towers are built from smaller copies of the main shrine form, which gives the self-similar, almost fractal look of many shikharas."}
+          ]
+        },
+        {
+          "url": "https://example.org/fixture/temple-carving",
+          "title": "Fixture: From plan to stone",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Builders transfer the plan to the site with cords and pegs, then cut stone blocks to standard modules so carvings and joints line up across the building."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/temple-plan", "locator": "paragraph 1", "evidence": "a square grid called the vastu purusha mandala, divided into 64 or 81 cells", "claim": "Many temple plans start from the vastu purusha mandala, a square grid of 64 or 81 cells.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "plan grid", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/temple-plan", "locator": "paragraph 2", "evidence": "towers are built from smaller copies of the main shrine form", "claim": "Temple towers repeat smaller copies of the main shrine form, giving a self-similar look.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "self-similarity", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/temple-carving", "locator": "paragraph 1", "evidence": "cut stone blocks to standard modules so carvings and joints line up", "claim": "Stone is cut to standard modules so that carvings and joints line up across the building.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "construction", "polarity": "neutral"}
+      ]
+    },
+    {
+      "match": ["sacred geometry", "similar approaches"],
+      "sources": [
+        {
+          "url": "https://example.org/fixture/geometry-traditions",
+          "title": "Fixture: Geometric design traditions compared",
+          "passages": [
+            {"locator": "paragraph 1", "text": "Islamic geometric patterns, Gothic cathedral tracery and Hindu temple plans all derive their forms from compass-and-grid construction, but they use the geometry differently: surface ornament, structural window frames and whole-building layout."},
+            {"locator": "paragraph 2", "text": "Modern architects use parametric software to explore the same rule-based proportions, generating many variants of a form and picking the ones that work."}
+          ]
+        }
+      ],
+      "claims": [
+        {"url": "https://example.org/fixture/geometry-traditions", "locator": "paragraph 1", "evidence": "Islamic geometric patterns, Gothic cathedral tracery and Hindu temple plans all derive their forms from compass-and-grid construction", "claim": "Islamic geometric patterns, Gothic cathedral tracery and Hindu temple plans all derive their forms from compass-and-grid construction.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "comparison", "polarity": "neutral"},
+        {"url": "https://example.org/fixture/geometry-traditions", "locator": "paragraph 2", "evidence": "parametric software to explore the same rule-based proportions", "claim": "Parametric design software explores the same kind of rule-based proportions with many generated variants.", "limitations": "Summarises general practice only.", "rea_label": "Observed", "aspect": "modern practice", "polarity": "neutral"}
+      ]
     }
   ]
 }

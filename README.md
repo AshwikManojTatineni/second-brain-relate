@@ -83,6 +83,22 @@ uv run second-brain --profile demo-nav serve      # http://127.0.0.1:8765
 
 The `relate` CLI can also open a store directly once the app has exited, because Relate allows one writer per store: `relate query "MATCH (c:InterestCluster) RETURN c.label, c.score" --database data/demo-nav/demo-nav.rl`.
 
+## A richer demo: demo-studio (synthetic, offline)
+
+`demo-studio` is a fictional creator with six overlapping interests (short film, ikat weaving, generative art,
+temple architecture, street food, lo-fi music): 238 posts and 350 saves and likes over 15 months. Titles and
+captions are templated, links are `example.org` placeholders, and no real account or post is used.
+
+```powershell
+uv run python fixtures/demo/build_demo_studio.py
+uv run second-brain --profile demo-studio serve --port 8770
+```
+
+The build discovers the six topics on its own (5,475 repeat links), confirms their goals, and runs the recorded
+replay research for ikat, generative art and temple architecture. The other three are left for live research.
+Try the chat with **ikat + generative art**: five posts sit where the two meet. The recording plan for the
+2-minute video is in [docs/demo-video-script.md](docs/demo-video-script.md).
+
 ## Bring your own Muse data (JSON / CSV / JSONL)
 
 Everything is rebuilt from Relate, so you can replace the demo with your own exports:
