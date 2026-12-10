@@ -4,7 +4,7 @@
   "license": "CC0-1.0",
   "entries": [
     {
-      "match": ["visual place recognition", "implement"],
+      "match": ["visual place recognition", "how is"],
       "sources": [
         {
           "url": "https://example.org/fixture/vpr-pipeline",
@@ -32,7 +32,7 @@
       ]
     },
     {
-      "match": ["visual place recognition", "failure modes"],
+      "match": ["visual place recognition", "similar approaches"],
       "sources": [
         {
           "url": "https://example.org/fixture/vpr-failures-a",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "match": ["fin ray effect", "defining traits"],
+      "match": ["fin ray effect", "how is"],
       "sources": [
         {
           "url": "https://example.org/fixture/fin-ray-basics",
@@ -72,7 +72,7 @@
       ]
     },
     {
-      "match": ["fin ray effect", "workflows"],
+      "match": ["fin ray effect", "similar approaches"],
       "sources": [
         {
           "url": "https://example.org/fixture/fin-ray-printing",

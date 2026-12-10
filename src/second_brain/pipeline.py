@@ -26,6 +26,9 @@ from .verify import NoSecondModel, verify_claim
 MAX_CLAIMS_PER_RUN = 8
 
 
+PRIORITY_SPAN = 4.0  # score points at priority 0 or 100
+
+
 def _now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -86,17 +89,25 @@ def candidates(store: Store, settings: Settings, limit: int = 20) -> tuple[list[
     return gaps, cands
 
 
-def rank_gaps(store: Store, settings: Settings) -> dict[str, Any]:
+def rank_gaps(store: Store, settings: Settings, limit: int = 20) -> dict[str, Any]:
     loaded = load_head(settings.models_dir, settings.taste_head, settings.profile)
-    gaps, cands = candidates(store, settings)
+    gaps, cands = candidates(store, settings, limit)
     ctx = TasteContext(settings.profile)
     ranked = loaded.head.rank(ctx, cands)
     by_id = {g["id"]: g for g in gaps}
+    out = []
+    for r in ranked:
+        g = by_id[r.id]
+        # The owner's priority slider is applied outside the taste head, so no learned
+        # model can overrule it: 50 is neutral, 0 and 100 move a goal by -/+PRIORITY_SPAN.
+        adj = round(PRIORITY_SPAN * (float(g.get("goal_priority") or 50) - 50) / 50, 4)
+        reasons = ([f"owner_priority:{adj:+.2f}"] if adj else []) + list(r.reason_codes)
+        out.append({**g, "score": round(r.score + adj, 6), "head_score": r.score, "uncertainty": r.uncertainty,
+                    "reasons": reasons, "head_version": r.head_version})
+    out.sort(key=lambda x: (-x["score"], x["id"]))
     return {
         "head": loaded.active, "requested_head": loaded.requested, "artifact": loaded.artifact,
-        "fallback": loaded.fallback_reason,
-        "ranked": [{**by_id[r.id], "score": r.score, "uncertainty": r.uncertainty, "reasons": list(r.reason_codes),
-                    "head_version": r.head_version} for r in ranked],
+        "fallback": loaded.fallback_reason, "ranked": out,
     }
 
 
@@ -106,7 +117,8 @@ def run_research(store: Store, settings: Settings, backend: str, approve: bool =
                  now: datetime | None = None, log=print) -> dict[str, Any]:
     now = now or _now()
     mark_stale(store, settings.profile, now)
-    ranking = rank_gaps(store, settings)
+    # A named question is looked up among every kept one, not only the top of the queue.
+    ranking = rank_gaps(store, settings, 1000 if question_id else 20)
     if ranking["fallback"]:
         log(f"taste head: {ranking['fallback']} -> using {ranking['head']}")
     gaps = ranking["ranked"]
@@ -125,12 +137,20 @@ def run_research(store: Store, settings: Settings, backend: str, approve: bool =
         "goal_revision": gap["goal_revision"],
     }
 
+    # The owner's direction for this topic steers the search and the reading; sources they
+    # marked off-topic are never read again for it.
+    steer = store.one(
+        "MATCH (cl:InterestCluster {id:$cl}) OPTIONAL MATCH (d:TopicDirection {cluster:$cl, active:true}) "
+        "WITH cl, d ORDER BY d.at RETURN coalesce(cl.excluded_sources, []) AS excluded, collect(d.text) AS directions",
+        {"cl": gap["cluster_id"]}) or {"excluded": [], "directions": []}
+    search_text = gap["text"] + (f"\nFocus, as the owner asked: {'; '.join(steer['directions'])}" if steer["directions"] else "")
+
     # 2. Approve egress: a fresh payload built from allowed public fields, then tripwired.
     from .research.base import SEARCH_PROMPT
 
-    request = egress.OutboundRequest(question=gap["text"], provider=settings.research_provider if backend == "live" else "replay",
+    request = egress.OutboundRequest(question=search_text, provider=settings.research_provider if backend == "live" else "replay",
                                      purpose="public web research for an approved, generic question",
-                                     prompts={"search": SEARCH_PROMPT.format(question=gap["text"])})
+                                     prompts={"search": SEARCH_PROMPT.format(question=search_text)})
     markers = egress.private_markers(store)
     try:
         egress.check_question(gap["text"])
@@ -148,16 +168,21 @@ def run_research(store: Store, settings: Settings, backend: str, approve: bool =
     base_run = {"id": run_id, "q": gap["id"], "goal": gap["goal_id"], "cl": gap["cluster_id"], "backend": backend,
                 "grev": gap["goal_revision"], "crev": cluster_rev, "query": gap["text"], "at": _iso(now),
                 "plan": json.dumps(plan), "ranking": json.dumps([{"id": r["id"], "score": r["score"]} for r in ranking["ranked"][:5]]),
-                "head": ranking["head"]}
+                "head": ranking["head"], "search_text": search_text, "directions": steer["directions"],
+                "found": "[]", "rejected": "[]"}
 
     # 3. Network work outside any transaction.
     usage: dict[str, Any] = {}
     try:
         provider = provider or build_provider(settings, backend)
         base_run["provider"], base_run["model"] = provider.name, provider.model
-        search = provider.search(gap["text"])
+        search = provider.search(search_text)
         usage["search"] = search.usage
-        passages = provider.passages(gap["text"], search.sources, gap.get("cues") or [])
+        excluded = set(steer["excluded"])
+        search.sources = [c for c in search.sources if c.url not in excluded]
+        base_run["found"] = json.dumps([{"url": c.url, "title": c.title} for c in search.sources][:12])
+        passages = provider.passages(search_text, search.sources, gap.get("cues") or [])
+        passages = [p for p in passages if p.url not in excluded]
         if not passages:
             raise ProviderError("No eligible public passage could be retrieved from the grounded sources; "
                                 "no claim was extracted.")
@@ -165,9 +190,12 @@ def run_research(store: Store, settings: Settings, backend: str, approve: bool =
         from .research.base import SYNTHESIS_PROMPT
 
         block = "\n\n".join(f"[{p.source_id}] {p.title} ({p.locator})\n{p.text}" for p in passages)
-        egress.tripwire(SYNTHESIS_PROMPT.format(question=gap["text"], passages=block), markers, patterns=False)
-        synthesis = provider.synthesize(gap["text"], passages)
+        egress.tripwire(SYNTHESIS_PROMPT.format(question=search_text, passages=block), markers, patterns=False)
+        synthesis = provider.synthesize(search_text, passages)
         usage["synthesis"] = synthesis.usage
+        used = getattr(provider, "used", None) or {}
+        if used:  # record the models that actually answered (search may fall back to another model)
+            base_run["model"] = " / ".join(f"{k}: {v}" for k, v in used.items())
     except (ProviderError, egress.EgressBlocked) as exc:
         _record_failed_run(store, settings, base_run, redact(exc))
         raise ProviderError(redact(exc)) from None
@@ -181,6 +209,12 @@ def run_research(store: Store, settings: Settings, backend: str, approve: bool =
         if v.status == "verified" and v.passage is not None and second.review(draft, v.passage) == "reject":
             v.status = "pending_review"
         results.append((draft, v))
+    # What the agent read but did not keep, so the owner can review its reading later.
+    base_run["rejected"] = json.dumps([
+        {"source_id": d.source_id, "url": by_sid[d.source_id].url if d.source_id in by_sid else None,
+         "claim": d.claim[:400], "evidence": d.evidence[:400], "label": d.rea_label, "reasons": v.reasons[:4],
+         "status": v.status}
+        for d, v in results if v.status in ("rejected", "open_question")])
 
     # 5. Reconcile against the current goal revision, then commit in one transaction.
     current = store.one(
@@ -201,12 +235,12 @@ def run_research(store: Store, settings: Settings, backend: str, approve: bool =
 def _record_failed_run(store: Store, settings: Settings, run: dict[str, Any], error: str) -> None:
     store.query(
         "MATCH (p:Profile {id:$p}), (q:Question {id:$q}) "
-        "MERGE (r:ResearchRun {id:$id}) SET r.status='failed', r.error=$err, r.backend=$backend, "
+        "MERGE (r:ResearchRun {id:$id}) SET r.status='failed', r.error=$err, r.backend=$backend, r.search_text=$st, "
         "  r.provider=$provider, r.model=$model, r.started_at=$at, r.query=$query, r.successful=false "
         "MERGE (p)-[:RAN]->(r) MERGE (r)-[:INVESTIGATES]->(q)",
         {"p": settings.profile, "q": run["q"], "id": run["id"], "err": error[:500], "backend": run["backend"],
          "provider": run.get("provider", settings.research_provider), "model": run.get("model", settings.gemini_model),
-         "at": run["at"], "query": run["query"]},
+         "at": run["at"], "query": run["query"], "st": run.get("search_text")},
     )
 
 
@@ -219,13 +253,26 @@ def _commit_run(store, settings, run, gap, results, passages, search, usage, goa
             "MERGE (r:ResearchRun {id:$id}) "
             "SET r.status=$status, r.backend=$backend, r.provider=$provider, r.model=$model, r.started_at=$at, "
             "    r.query=$query, r.goal_revision=$grev, r.cluster_revision=$crev, r.plan=$plan, r.ranking=$ranking, "
-            "    r.head=$head, r.usage=$usage, r.search_queries=$sq, r.successful=true, r.label=$label "
+            "    r.head=$head, r.usage=$usage, r.search_queries=$sq, r.successful=true, r.label=$label, "
+            "    r.search_text=$search_text, r.directions=$directions, r.found=$found, r.rejected=$rejected "
             "MERGE (p)-[:RAN]->(r) MERGE (r)-[:INVESTIGATES]->(q) MERGE (r)-[:UNDER_GOAL]->(g) "
             "WITH r, cl MATCH (cl)-[:HAS_MEMBER]->(a:Activity) MERGE (r)-[:CONSIDERED]->(a)",
             {**run, "p": settings.profile, "status": "pending_review" if goal_changed else "completed",
              "usage": json.dumps(usage), "sq": search.search_queries[:5],
              "label": "LIVE" if run["backend"] == "live" else "REPLAY (recorded fixture)"},
         )
+        # Save every passage the agent read, linked to its source, so the reading can be reviewed.
+        for p in passages:
+            psid = "src-" + hashlib.sha1(p.url.encode()).hexdigest()[:12]
+            tx.query(
+                "MATCH (r:ResearchRun {id:$run}) MERGE (s:Source {id:$sid}) ON CREATE SET s.first_seen=$at, s.url=$url, "
+                "  s.title=$title, s.origin=$origin, s.retrieved_at=$ret "
+                "MERGE (rp:ReadPassage {id:$id}) SET rp.run=$run, rp.ref=$ref, rp.url=$url, rp.title=$title, "
+                "  rp.locator=$loc, rp.text=$text, rp.origin=$origin, rp.retrieved_at=$ret "
+                "MERGE (r)-[:READ]->(rp) MERGE (rp)-[:FROM]->(s)",
+                {"run": run["id"], "sid": psid, "id": f"rp-{run['id'][4:]}-{p.source_id}", "ref": p.source_id, "url": p.url,
+                 "title": p.title[:200], "loc": p.locator, "text": p.text[:2000], "origin": p.origin,
+                 "ret": p.retrieved_at, "at": verified_at})
         summary = {"verified": 0, "pending_review": 0, "rejected": 0, "open_question": 0}
         claims_out = []
         for draft, v in results:

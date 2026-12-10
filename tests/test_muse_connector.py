@@ -54,7 +54,7 @@ def test_connector_loop(tmp_path):
         err, msg = tool(c, "nope")
         assert err
 
-        err, g = tool(c, "add_goal", {"topics": ["slam"], "tier": "Do", "questions": ["Best indoor SLAM kit?"]})
+        err, g = tool(c, "add_goal", {"topics": ["slam"], "priority": 80, "questions": ["Best indoor SLAM kit?"]})
         assert not err and g["evidence"] == 4
         cl = prof["clusters"][0]["id"]
         err, out = tool(c, "archive_interest", {"ref": cl})

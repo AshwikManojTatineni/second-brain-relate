@@ -80,7 +80,8 @@ MATCH (p:Profile {id:$profile})-[:HAS_GOAL]->(g:GoalCard)-[:FOR_CLUSTER]->(cl:In
 WHERE $cluster IS NULL OR cl.id = $cluster
 RETURN g.id AS id, g.revision AS revision, g.status AS status, g.tier AS tier, g.title AS title,
        g.rationale AS rationale, g.freshness_days AS freshness_days, cl.id AS cluster_id,
-       cl.label AS cluster_label, cl.revision AS cluster_revision, g.public_scope AS public_scope
+       cl.label AS cluster_label, cl.revision AS cluster_revision, g.public_scope AS public_scope,
+       coalesce(g.priority, 50) AS priority, coalesce(g.origin, 'suggested') AS origin
 ORDER BY g.status, g.revision DESC
 """
 
@@ -93,8 +94,9 @@ OPTIONAL MATCH (q)-[:ANSWERED_BY]->(c:Claim {status:'verified'})
 RETURN q.id AS id, q.text AS text, q.status AS status, q.priority AS priority, q.kind AS kind,
        q.cues AS cues, cl.id AS cluster_id, cl.score AS cluster_score, cl.label AS cluster_label,
        g.id AS goal_id, g.revision AS goal_revision, g.tier AS tier, g.public_scope AS public_scope,
+       coalesce(g.priority, 50) AS goal_priority,
        count(c) AS verified_claims
-ORDER BY CASE q.status WHEN 'disputed' THEN 0 WHEN 'stale' THEN 1 ELSE 2 END, q.priority DESC, q.id
+ORDER BY CASE q.status WHEN 'disputed' THEN 0 WHEN 'stale' THEN 1 ELSE 2 END, coalesce(g.priority, 50) DESC, q.priority DESC, q.id
 LIMIT $limit
 """
 

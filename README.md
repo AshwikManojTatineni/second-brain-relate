@@ -6,7 +6,8 @@ A local-first research assistant. It turns Instagram activity delivered by Muse 
 flowchart TD
     A["Muse inbox (JSONL / JSON / CSV) or demo fixture"] --> B["One Activity node per like/save, linked to Topics and Cues"]
     B --> C["REPEATED_CUE_IN links -> InterestClusters"]
-    C --> D["Goal card (Watch/Learn/Do) -> Questions -> ranked gaps (taste head)"]
+    C --> K["k-means InterestGroups + SIMILAR_TO (traversable interest map)"]
+    C --> D["Kept goal = approach guide -> Questions -> ranked gaps (taste head + owner priority)"]
     D --> E["Egress broker: preview, approval, tripwire"]
     E --> F["Gemini: Google Search grounding -> fetch public passages -> structured synthesis"]
     F --> G["Deterministic verifier -> Claims -SUPPORTED_BY-> Sources, brief revision"]
@@ -65,7 +66,7 @@ GEMINI_API_KEY=
 | Muse-format import | `demo-nav: imported 12 accepted / 1 duplicate / 2 rejected / 1 to review` | `fixtures/demo/demo-nav.jsonl` holds a duplicate, an unsupported schema version, a disallowed action, an untitled capture, an unsave and a share carrying recipients that the importer drops |
 | Two interests, shared broad tag | `demo-nav` -> **visual place recognition** (technique). `demo-grip` -> **fin ray effect + translucent flexible fingers** (combination). Both histories are tagged `robotics`, which never anchors a cluster | `REPEATED_CUE_IN` paths printed under each cluster |
 | Isolated signals stay out | The single soft-gripper like in `demo-nav` and the backflip post (only `robotics`) are not cluster members | coherence check plus the broad-tag rule |
-| Different first questions | nav: "How do practitioners implement visual place recognition…" (Do tier). grip: "What are the defining traits and common names for designs combining fin ray effect and translucent flexible fingers…" (Learn tier) | `goals.question_templates` |
+| Approach-guide questions | nav: "How is visual place recognition done in practice…". grip: "How is fin ray effect with translucent flexible fingers done in practice…". Each kept goal also gets "What similar approaches … exist" and "Who has already done …" | `goals.question_templates` |
 | Outbound preview | Only the generic question, the provider and the allowed sources | `egress.OutboundRequest.preview()` |
 | Live research | `run … [LIVE] provider=gemini model=gemini-3.8-flash`, verified claims with source URL, locator and verbatim excerpt, `persisted in Relate: N cited claim(s)` | `pipeline.run_research` |
 | Memory on rerun | `answered question is skipped`, and the next question is a different one | `FIND_RESEARCH_GAPS` skips answered, fresh questions |
@@ -90,7 +91,7 @@ Everything is rebuilt from Relate, so you can replace the demo with your own exp
 uv run second-brain --profile me import my-muse-export.jsonl   # or .json / .csv
 uv run second-brain --profile me clusters
 uv run second-brain --profile me goals
-uv run second-brain --profile me confirm <goal-id>             # optionally --tier Do --title "..."
+uv run second-brain --profile me goal keep <goal-id> --priority 70   # or: goal decline <goal-id>
 uv run second-brain --profile me research --live --approve      # private profiles need approval or an allowlist
 uv run second-brain --profile me rebuild                        # recompute links/clusters from stored activity
 ```
@@ -135,117 +136,129 @@ uv run second-brain --profile me push-neo4j --to .env --allow-private   # mirror
 
 **Observed on one real export:** 3,048 events (1,142 saves, 1,906 likes). 0 were rejected, 1,021 went to review (mostly likes with no caption), and import plus clustering took 54 s. The result was 21,642 repeat links, 147 interest clusters and 80 goal proposals. `push-neo4j` sent 87,321 rows to a local Neo4j 5 server in about 4 minutes.
 
-## You decide: your own goals, dismissing suggestions, archiving interests
+## You decide: keep or decline, with a priority
 
-Suggested goals are optional. Every interest has a goal with a **tier**:
+Suggested goals are optional. For each topic you have two choices: **Keep** it as a goal or **Decline** it. Nothing is researched until you keep it. A kept goal becomes an **approach guide** for that specific topic, with three cited research questions:
 
-- **Watch:** keep an eye on it. Answers go stale after 7 days.
-- **Learn:** understand it. Answers go stale after 90 days.
-- **Do:** build or practise it. Answers go stale after 30 days.
+- **How it's done:** what defines this approach, and the techniques, tools and steps it uses.
+- **Who has done it:** creators, projects and works that already did this or something close, and how each differs.
+- **Similar approaches:** related ways to get there, compared on results, effort and limitations.
+
+Each goal has a **priority** from 0 to 100, where 50 is neutral. Its questions move by up to ±4 score points, added after the taste head, so a learned model cannot override what you said matters. The rank reason shows `owner_priority:+N`.
 
 ```bash
+uv run second-brain --profile me goal keep <goal-id or topic> --priority 80
+uv run second-brain --profile me goal priority <goal-id> 30
+uv run second-brain --profile me goal decline <goal-id>       # also stops a kept goal; or: goal decline --all
 # your own goal; it links your existing posts that carry these topics as evidence
-uv run second-brain --profile me goal add --topics "astrophotography, telescope" --tier Do     --title "Start astrophotography" --question "Which beginner telescope works with a phone?"
+uv run second-brain --profile me goal add --topics "astrophotography, telescope" --title "Start astrophotography" --question "Which beginner telescope works with a phone?"
 uv run second-brain --profile me goal ask <goal-or-interest> "another question of mine"
-uv run second-brain --profile me goal dismiss <goal-id>      # or: goal dismiss --all
 uv run second-brain --profile me interests                   # [you] = yours, [found] = discovered
 uv run second-brain --profile me archive "<interest label or id>" --reason "outdated"
-uv run second-brain --profile me interests --archived
 uv run second-brain --profile me restore "<interest label or id>"
 ```
 
-Set `GOAL_SUGGESTIONS=off` in `.env` to stop suggestions entirely. A dismissed suggestion is not offered again. Archiving is recorded as an `ArchivedInterest` with its cues. A rebuild keeps the interest archived, and if clustering later forms a new cluster on the same cues (Jaccard >= 0.5), that cluster is archived too. Archived interests produce no goals and no research. Interests you create are never reshaped or marked stale by clustering. The Muse connector exposes the same controls: `add_goal`, `ask_question`, `dismiss_suggestion`, `archive_interest`, `restore_interest` and `list_interests`.
+The **Topics & goals** tab in `serve` has the same controls. It explains the approach guide. Suggestions have a priority slider with **Keep** and **Decline**. Kept goals have a live priority slider, **Decline** and an **Add question** box. Topics without a goal get **Keep as goal**. Every topic has **Archive topic**. The tab also has an **Add your own goal** form, **Decline all suggestions** and an **Archived topics** list with **Restore**. Goals that were kept under the old Watch/Learn/Do tiers retire their old open questions and get the approach-guide questions instead. Answered questions and your own questions are kept.
+
+**The proof behind each topic.** Click a topic's name in **Topics & goals** to open its evidence graph inline, with no extra tab:
+
+- **What it shows:**
+  - The topic sits at the centre.
+  - The cues that define it form the inner ring, and the other cues shared by at least 2 of its posts are on that ring too.
+  - Every post you liked or saved in it forms the outer ring.
+  - A line from a post to a cue means the post has that cue. The green curves are the `REPEATED_CUE_IN` links that formed the topic.
+- **Summary:** a line above the graph gives the number of posts, the days and date range, the most shared cues, the number of repeat links and the map group.
+- **Inspecting:** click any dot to inspect it.
+- **Lists:**
+  - Cues with their post counts.
+  - Posts with date, like/save, title, link and cues.
+  - Nearby topics from the interest map.
+- **Removing:**
+  - **Remove** takes a post that does not belong out of the topic. Tick several to remove them together.
+  - **×** on a cue takes it out of the topic's defining cues. Posts that were in the topic only because of that cue leave with it. The last defining cue can't be removed; archive the topic instead.
+  - Each removal is stored as a `TopicStrip`, re-applied after every rebuild (matched by cluster id or cue overlap) and can be undone.
+
+```bash
+uv run second-brain --profile me topic "<topic label or id>"              # the proof as text
+uv run second-brain --profile me topic "<topic>" --post <content-id>       # or --cue giveaway
+uv run second-brain --profile me topic "<topic>" --undo <strip-id>
+```
+
+The Muse connector has the same pair: `get_topic_evidence` and `strip_from_topic`. On the real export, the graph for the largest topic (199 core posts, 11,009 repeat links) loads in 0.22 s. It draws the latest 300 posts and the strongest 400 links.
+
+Set `GOAL_SUGGESTIONS=off` in `.env` to stop suggestions entirely. A dismissed suggestion is not offered again. Archiving is recorded as an `ArchivedInterest` with its cues. A rebuild keeps the interest archived, and if clustering later forms a new cluster on the same cues (Jaccard >= 0.5), that cluster is archived too. Archived interests produce no goals and no research. Interests you create are never reshaped or marked stale by clustering. The Muse connector exposes the same controls: `confirm_goal` (keep), `dismiss_suggestion` (decline), `set_goal_priority`, `add_goal`, `ask_question`, `archive_interest`, `restore_interest`, `list_interests` and `get_interest_map`.
 
 **Observed on the same real export (scratch copy):** an owner goal on astrophotography linked 53 existing posts. Archiving the NFT interest (95 posts) held through a 44 s full rebuild. Dismissing the other 79 suggestions left 0 proposed after the rebuild. Restore brought the interest and its goal back.
 
-## Muse connector (MCP): the loop back into Muse
+## Interest map: k-means over your interests, traversable in Neo4j
 
-`serve` exposes `POST /mcp`, an MCP server over streamable HTTP that returns JSON. Muse can add it as a custom connector. It is disabled until `INGEST_TOKEN` is set and requires `Authorization: Bearer <INGEST_TOKEN>`. The profile comes from `SECOND_BRAIN_PROFILE`, never from a call.
+`second-brain map --rebuild` groups every current interest with k-means, and the same rebuild runs after each import. Each interest becomes a TF-IDF vector over its specific cues, with spam tags such as `fyp` and `viral` removed. The vector is smoothed with the cues those cues co-occur with across all your activity, so two interests about one subject group together even when their hashtags differ. The method is spherical (cosine) k-means with k-means++ seeding and a fixed seed. k is chosen by the best mean silhouette in 2–24 unless you pass `--k`. The result is plain graph data:
 
-| Tool | Direction |
-|---|---|
-| `push_instagram_activity` | Muse sends verified saves and likes in the version-1 contract. They are linked and clustered immediately. |
-| `get_taste_profile`, `get_goals`, `confirm_goal` | Muse reads the interests the graph discovered and confirms goals with you. |
-| `next_research_questions`, `run_research` | Muse reads the ranked open questions and runs cited research. `approve=true` is accepted only after you say yes. |
-| `get_briefs` | Muse reads the cited briefs. |
-| `get_preference_pair`, `record_preference` | Muse asks you A-or-B, and the vote is stored as `Feedback` in Relate. With `TASTE_HEAD=bradley_terry_v1`, the head retrains on every vote: this is the self-learning step. |
-
-```bash
-uv run second-brain --profile me serve --port 8765     # loopback only
+```
+(:Profile)-[:HAS_GROUP]->(:InterestGroup {label, top_cues, size, k, silhouette})
+(:InterestGroup)-[:GROUPS {similarity}]->(:InterestCluster {kmeans_group, embedding})
+(:InterestCluster)-[:SIMILAR_TO {score, shared}]->(:InterestCluster)      # top-3 neighbours, score >= 0.15
 ```
 
-Muse runs on Meta's servers, so it needs a public HTTPS URL. Put an HTTPS tunnel or reverse proxy in front of the loopback port, and register `https://<your-host>/mcp` with the bearer token as the connector credential. Anything a tool returns is then visible to Muse. Whether this account's Muse accepts MCP custom connectors and bearer auth has **not** been verified (Meta's help page did not render for automated reading). File import remains the verified path.
+You can traverse it from a group to an interest, then to an activity and its content. You can also walk from interest to interest through `SIMILAR_TO`, find bridges between groups and find shortest paths. `neo4j/interest_map.cypher` has those queries for Neo4j or AuraDB after `push-neo4j`. It also has an optional `gds.kmeans` / `gds.knn` block that runs on the stored 64-d `embedding` where the GDS plugin is installed. The local server (Neo4j 2026.10 Enterprise) has no GDS, and AuraDB Free has none either. That is why k-means runs in the app and is written as data, so traversal works on any Neo4j. The interest map at the top of the **Activity → cluster graph** tab draws the groups. Click an interest to see its nearest interests and walk from one to the next. Kept goals are outlined.
 
-## Graph model (Relate)
+**Observed on the real export:** 147 interests formed 23 groups (silhouette 0.054) with 114 `SIMILAR_TO` links, and a rebuild took 12 s. Examples: cricket (msdhoni, ipl2025, rcb), Telugu cinema (ntr, alluarjun, balayya), coding with Claude (claudecode, llm, github), AI tools (chatgpt, midjourney), and engineering at NYU (stem, nyutandonmade). The push to local Neo4j sent 87,707 rows in 248 s. A two-hop `SIMILAR_TO` walk from cosmos + astronomy reached physics memes, facts and philosophy. Silhouette is low because hashtag data is sparse and noisy. Groups are a map to explore, not hard categories.
 
-| Path | Decision |
-|---|---|
-| `Profile-[:HAS_SIGNAL]->Activity-[:ON_CONTENT]->Content` | Every like and save is its own node, with action, origin, date and active state |
-| `Activity-[:HAS_TOPIC]->Topic`, `Activity-[:HAS_CUE {method, confidence, evidence_type}]->Cue` | What each signal is about. Cues seen on only one piece of content stay `tentative` |
-| `(earlier)-[:REPEATED_CUE_IN {shared_cue_names, score, reason, chronology, feature_version}]->(later)` | Which specific cues recur across two different pieces of content, and in which time direction (`unknown` when undated or tied) |
-| `Profile-[:HAS_INTEREST]->InterestCluster-[:HAS_MEMBER {role}]->Activity`, `-[:CENTERED_ON]->Topic`, `-[:REPRESENTED_BY]->Cue` | Persistent, stable-id clusters with score, revision, first and latest day |
-| `Profile-[:HAS_GOAL]->GoalCard-[:FOR_CLUSTER]->InterestCluster-[:MOTIVATES]->Question` | Confirmed goal and the questions derived from it |
-| `Question-[:ANSWERED_BY]->Claim-[:SUPPORTED_BY {locator, excerpt}]->Source` | Gap selection: answered, stale, disputed |
-| `ResearchRun-[:INVESTIGATES]->Question`, `-[:CONSIDERED]->Activity`, `-[:UNDER_GOAL]->GoalCard`, `-[:PRODUCED]->Claim` | The decision trace, with cluster and goal revisions stored on the run |
-| `Profile-[:GAVE]->Feedback-[:ABOUT]->Question/ResearchRun` | A/B votes, with feature snapshots that any head can replay |
-| `Brief-[:REVISES]->Brief`, `Brief-[:CITES]->Claim` | Incremental cited briefs |
+## Results: a guide for each kept topic
 
-All Cypher is fixed and parameterized (`src/second_brain/queries.py`): `SORT_SAVES`, `FIND_SIGNAL_NEIGHBORS`, `GET_CLUSTER_CONTEXT`, `GET_GOAL_CONTEXT`, `FIND_RESEARCH_GAPS`, `GET_CLAIM_EVIDENCE`, `EXPLAIN_RUN`. Every label has a uniqueness constraint on `id`. A single worker thread owns each store's connection and serializes writes. Network calls run outside transactions, and results are reconciled against the current goal revision before one transaction commits them.
+The **Results** tab lists every topic you kept, with how many of its kept tasks are answered. Open one (`#/results/<id>`) to see its guide:
 
-**Clustering rules.** Generic tags such as `robotics` and `AI` can retrieve neighbours but cannot create a link. You can extend that list with `EXTRA_GENERIC_TAGS=ceramics,...` and then run `rebuild`. A link needs at least one shared specific, non-format cue. Groups merge in edge-score order, and a merge is refused unless some cue covers at least 75% of members and every member carries a representative cue. That blocks weak A–B–C chaining. A cluster is research-ready with 3 distinct dated items across 2 known days (`MIN_CLUSTER_ITEMS`, `MIN_CLUSTER_DAYS`). After an unsave, deletion or retag, only the affected neighbourhood is recomputed. A cluster that loses support becomes `stale`, and its history is kept.
+- **Staircase.** A Hairline isometric line figure (the kernel is served unchanged from `static/hairline-kernel.js`). Each block is one step of the guide, climbing from the first thing to do (front) to the last (back). Dotted blocks are kept tasks still waiting for research. Point at a block to lift it, and click to pin it. Its detail and the quote it rests on appear beside it.
+- **The guide.** Ordered steps, who has done it, and similar approaches. Gemini writes it from the verified findings only, with no new search. Every item must cite a stored finding by id, and an item that cites none is dropped. Without a key, the findings are arranged directly.
+- **Findings by task, sources, and how each answer was found.** Every finding quotes its source, and the research runs are listed with their models.
+- **Research waiting tasks.** This button shows the exact questions that will be sent, then researches them one by one in the background and rebuilds the guide. The page updates as each answer lands, about two minutes each.
 
-**Mirror to Neo4j / Aura** (optional). This uses `relate push`, and the `id` constraints serve as merge keys:
+- **Conversation** (the default view): the topic's research told as a chat. For each kept task, the thread shows:
+  - what the agent searched for and which sources it found;
+  - for each source, the passages it read and what it took from them, with the quote, its label (Observed, Derived or Inferred), whether the quote was verified, and its limits;
+  - what it dropped, and why.
 
-```bash
-uv run second-brain --profile demo-nav push-neo4j --to neo4j.env --dry-run
-```
+  Each research run saves the passages it read (`ReadPassage`), its rejected readings, and the sources it found, so this stays reviewable later. Mark a source **Off-topic** to leave it out of the guide and never read it again for this topic.
+- **Ask** answers from that topic's saved findings and passages only, with each cited passage expandable. When the sources don't cover a question, the answer says so and offers to add a research task.
+- **Set as direction** saves your steer for the topic (`TopicDirection`). The next searches include it, and the guide follows it. Directions show as chips you can drop, and the thread keeps their history.
 
-Private profiles refuse to push unless you pass `--allow-private`.
+This replaces the old Research trace and Cited brief & A/B tabs.
 
-## Replaceable taste head
+### Chat: blend your interests
 
-`TASTE_HEAD=heuristic_v1|bradley_terry_v1` (default `heuristic_v1`). The contracts live in `src/second_brain/taste/base.py`: `FeatureExtractor`, `TasteHead.rank/compare/fit` and `GoalResolver`. A head gets versioned features only. It has no database handle, tool access or network client. Goal confirmation and tier changes stay in orchestration code.
+Each topic card in **Topics & goals** has a small node picture of its top tags and posts, and an **Open in chat →** link.
 
-- `heuristic_v1` is deterministic, with editable weights. Explicit feedback counts more than repeated saves, saves more than likes, and shares carry a moderate weight. Recency is time-decayed, and ties break by stable id.
-- `bradley_terry_v1` is a regularized pairwise model with a shared base plus per-cluster offsets. A topic with fewer than 3 comparisons backs off to the base. With no comparisons the head backs off to the heuristic. `ab` asks about the closest-to-even pair.
-- Artifacts are stored per profile in `data/<profile>/models/<head>/<feature_version>/`. Promotion is an atomic `current.json` swap, `previous.json` is retained, and `head rollback` restores it. An incompatible or missing artifact falls back to the heuristic, and the app reports it.
+The **Chat** tab works on a **blend**. You put any interests into the tray: a tag found by name ("ikat", "spirituality"), a tag picked from a topic, or a whole topic. Saved blends can be ticked together to combine them. Then you give the blend a task, for example "an idea for a short film" or "an artwork concept".
 
-```bash
-uv run second-brain --profile demo-nav ab
-uv run second-brain --profile demo-nav vote <left-q> <right-q> --winner right
-TASTE_HEAD=bradley_terry_v1 uv run second-brain --profile demo-nav head train
-```
+**How the answer is built** (`chat.retrieve_blend`, `chat.ask`):
 
-## Research, evidence and privacy
+- For each ingredient, the agent takes your best-matching posts, up to 4 each.
+- It adds the posts that carry two or more ingredients. That is where your interests already meet.
+- These posts are aliased R1… (12 at most).
+- The answer comes in parts: what each ingredient brings, which R posts it rests on, where they meet, and the result for the task.
+- A one-ingredient chat answers in plain prose with the same post refs.
+- Findings and passages from the topics' research are cited as C… and P….
 
-1. **Plan.** The rubric, budget, reason and goal revision are recorded on the `ResearchRun`.
-2. **Egress.** A new payload is built from the public question alone. A tripwire checks the final search and synthesis requests for private markers: content refs, titles, captions, event ids, the test canary, graph ids and handles. A question that reveals private intent (`my`, `I saved`, …) stays local. Demo profiles are synthetic and pre-approved. Private profiles need `--approve` or `AUTO_RESEARCH_TOPICS`. Each decision is written to `data/<profile>/egress_audit.jsonl` with secrets redacted.
-3. **Retrieve.** Gemini with Google Search grounding returns the source metadata. The app then fetches the public pages through a bounded path: public hosts only, 800 KB cap, 12 s timeout. It keeps the paragraphs that best match the question's cues and treats them as data.
-4. **Extract and verify.** A second, tool-free Gemini call returns structured claims (source id, locator, verbatim evidence, limitations, a label of Observed, Derived, Inferred or Unknown, aspect and polarity). The deterministic verifier checks four things: the source id resolves, the excerpt matches, numbers and units agree, and the claim's wording is attributable to the excerpt. Inferred claims, or claims that fail the attribution check, stay `pending_review`. Unknown becomes an open question. `verify.SecondModelVerifier` is the hook for a frozen second-model reviewer.
-5. **Commit.** Run, sources, claims and a brief revision are written together. Claim ids are content hashes, so a retry never duplicates them. Conflicting verified claims on one aspect mark the question `disputed`. If the goal changes mid-run, the results stay `pending_review` under the original revision.
+**The two views:**
 
-These are application-level controls. The firewall, gateway and quarantine VM from the parent plan are not part of this build. Hosted calls go to the Gemini API under its [terms](https://ai.google.dev/gemini-api/terms). A Nemotron or other provider can implement `research.base.ResearchProvider` and register in `research.build_provider`.
+- **Visual** is a mind map of the blend, drawn like a topic's network graph and built on your computer from your own activity (`chat.mind_map`, `GET /api/chat/{lens}/map`; nothing is sent):
+  - the blend sits in the centre, and each interest is a branch (for "Everything", your six largest topics);
+  - around each branch: the tags that recur with it (blue), your saved (orange) and liked (grey) posts, and the verified research findings of its topics (green), each finding shown once;
+  - posts in more than one interest sit on a small ring of their own near the centre (purple), between their branches: that is where your interests already meet;
+  - after an answer, the posts it rests on are ringed in red, each branch shows what it brought, and the result is shown under the map;
+  - clicking a node opens its details (post caption and link, finding and source, dates and counts) and an "Ask about it" shortcut.
+- **Thread** is the conversation.
 
-## Commands
+**Directions by chat.** A steer such as "focus on…" or "avoid…" is saved as a direction for that blend, and later answers follow it.
 
-`init · import · watch · rebuild · saves · clusters · review · goals · confirm · gaps · research --live|--replay · brief · trace · ab · vote · head status|train|rollback · delete · query (read-only) · audit · serve · push-neo4j · demo --live|--replay`
+**What leaves your computer.** By default, only tag names, public research, your directions and your message are sent. Turning on **Let the agent read my posts for this blend** changes the button to **Preview what will be sent**, which works like this:
 
-Add `--json` for machine-readable output. The browser view (`serve`, loopback only) has five tabs: Inbox, Activity → cluster graph, Topics & goals, Research trace, and Cited brief & A/B. The Gemini key never reaches the browser.
+1. The preview lists each post under its interest, plus the exact text that would go out. Handles and ids are masked. A post whose text holds another post's private text is left out, and the preview says why.
+2. Only **Send with these posts** sends it.
+3. The server recomputes the preview and refuses the send (409) if the message changed after the preview.
+4. The egress tripwire exempts only those posts' own text, for that one request. Every other private marker still blocks.
+5. The audit log records how many posts were shared.
 
-## Tests and observed results
+**Your own key.** Your own Gemini key can be pasted in the tray. It stays in the browser and is used per request only.
 
-```bash
-uv run pytest
-```
-
-Observed on Windows 11, Python 3.12, `relate-db==1.5.0`, `google-genai==3.8.0`: **68 passed**. The suite covers store reopen, idempotent replay, invalid rows, the field allow-list, CSV/JSON/JSONL input, cross-source deduplication, unsave transitions, undated chronology, the review queue, deletion, two demo profiles with different interests, an isolated like, broad-tag separation, the same post counted once, weak-chaining refusal, signal removal leading to stale, an unseen domain (ceramics CSV), goal revision, both taste heads under one contract, a head swap by configuration only, fallback, promotion and rollback, one vote changing the ranking, profile isolation, the verifier cases, disputed and stale gaps, Unknown leading to an open question, retry without duplicates, egress canary and approval, provider failure, missing and invalid keys, goal change mid-run, trace after restart, the web view and ingress, `.env` ignore rules, and fixture hygiene.
-
-`uv run second-brain demo --replay` was run end to end and exited 0.
-
-**Credential-dependent checks:** with a real key, `gemini-3.8-flash` answered plain generation calls. Every call with Google Search grounding returned HTTP 429 (quota exhausted) on 3.8, 3.7 and 3.5 Flash and on 3.1 Flash-Lite. Live research therefore stopped cleanly and recorded a failed run, with nothing marked successful. Grounded research needs a project with grounding quota (usually billing enabled). Before recording, run `uv run second-brain demo --live` with your key and record the result here. Gemini's error paths (missing key, rejected key, quota, model not found) are covered by tests with the SDK stubbed.
-
-## Disclosures
-
-- New project built during the contest period. No earlier Second Brain code was reused. The parent design doc (`Second Brain Build Plan.md`) is not in this repository.
-- Built with significant AI assistance (Claude Code). Third-party tools: Relate (`relate-db`, Apache-2.0), Google Gemini API (`google-genai`), FastAPI, Uvicorn, httpx, pydantic, python-dotenv, pytest.
-- All demo activity is fictional. Replay sources are synthetic CC0 passages at example.org URLs, labeled `SYNTHETIC REPLAY FIXTURE`. They are not quotes from real pages.
+**When Gemini is busy.** Chat gives up quickly (`CHAT_RETRIES = 2` per model) and says Gemini is busy, instead of retrying for minutes like research does.

@@ -61,12 +61,18 @@ def private_markers(store: Store) -> list[str]:
     return sorted(markers)
 
 
-def tripwire(text: str, markers: list[str], patterns: bool = True) -> None:
+def mask(text: str) -> str:
+    """Hide account handles and internal ids in text the owner chose to share."""
+    return ID_PATTERNS.sub("[id]", HANDLE.sub("@…", text))
+
+
+def tripwire(text: str, markers: list[str], patterns: bool = True, allowed: set[str] | frozenset[str] = frozenset()) -> None:
     """Block outbound text holding private markers. `patterns=False` for public passages,
-    which may legitimately contain handles or id-like strings."""
+    which may legitimately contain handles or id-like strings. `allowed` holds the exact markers of
+    posts the owner previewed and chose to share for this one request."""
     low = text.lower()
     for m in markers:
-        if m in low:
+        if m in low and m not in allowed:
             raise EgressBlocked("outbound text contains a private marker")
     if not patterns:
         return

@@ -31,12 +31,9 @@ class CueGoalResolver:
             tier = "Watch"
         cues = list(cluster.get("rep_cues") or [])
         focus = " with ".join(cues[:2])
-        if tier == "Do":
-            title = f"Build with {focus}: implementation steps and tradeoffs"
-            rationale = "Repeated saves of tutorials and tool demos about the same specific cues."
-        else:
-            title = f"Understand {focus}: what defines it and how it is made"
-            rationale = "Repeated examples sharing specific cues, with few how-to sources among them."
+        title = f"Approach guide: {focus}"
+        rationale = (f"You kept coming back to posts sharing {', '.join(cues[:3])}. The guide researches how this "
+                     f"approach is done, who has done it, and what similar approaches exist.")
         proposal = {"title": title, "tier": tier, "rationale": rationale, "public_scope": cues,
                     "freshness_days": FRESHNESS_DAYS[tier]}
         if current is None:
@@ -89,10 +86,19 @@ def propose_goals(store: Store, profile: str, resolver: Any | None = None) -> li
              "fresh": proposal["freshness_days"], "crev": cl["revision"]},
         )
         proposals.append({"id": gid, "cluster": cl["id"], **proposal, "revision": rev})
+    suggest_all(store, profile)
     return proposals
 
 
-def confirm_goal(store: Store, goal_id: str, title: str | None = None, tier: str | None = None) -> dict[str, Any]:
+def suggest_all(store: Store, profile: str) -> int:
+    """Make sure every suggested or kept topic lists its tasks."""
+    ids = store.query("MATCH (:Profile {id:$p})-[:HAS_GOAL]->(g:GoalCard)-[:FOR_CLUSTER]->(cl:InterestCluster) "
+                      "WHERE g.status IN ['proposed','confirmed'] RETURN DISTINCT cl.id AS id", {"p": profile})
+    return sum(len(derive_questions(store, r["id"])) for r in ids)
+
+
+def confirm_goal(store: Store, goal_id: str, title: str | None = None, tier: str | None = None,
+                 keep_all: bool = True) -> dict[str, Any]:
     if tier and tier not in FRESHNESS_DAYS:
         raise ValueError("tier must be Watch, Learn or Do")
 
@@ -115,56 +121,79 @@ def confirm_goal(store: Store, goal_id: str, title: str | None = None, tier: str
 
     out = store.transaction(body)
     derive_questions(store, out["cluster"])
+    if keep_all:
+        keep_suggestions(store, out["cluster"])
     return out
 
 
-def question_templates(cluster: dict[str, Any], tier: str) -> list[tuple[str, str, float]]:
+def question_templates(cluster: dict[str, Any], tier: str | None = None) -> list[tuple[str, str, float]]:
+    """Every task suggested for one topic, phrased around the cues that define it.
+
+    The owner keeps or declines each one; only kept tasks are researched. The
+    approach-guide angles (how it is done, who did it, what is similar) come
+    first, then the angles that fit the kind of evidence behind the topic.
+    """
     cues = list(cluster.get("rep_cues") or [])
     if not cues:
         return []
     a = cues[0]
+    focus = f"{cues[0]} with {cues[1]}" if len(cues) > 1 else a
     pair = f"{cues[0]} and {cues[1]}" if len(cues) > 1 else a
     kind = cluster.get("kind")
-    out: list[tuple[str, str, float]] = []
+    out: list[tuple[str, str, float]] = [
+        ("approach", f"How is {focus} done in practice: what defines this approach, and which techniques, "
+                     f"tools and steps does it use?", 0.9),
+        ("similar", f"What similar approaches to {focus} exist, and how do they compare in results, effort "
+                    f"and limitations?", 0.8),
+        ("precedent", f"Who has already done {focus} or something close to it (creators, projects, works), "
+                      f"and what did each do differently?", 0.7),
+    ]
     social = set(cluster.get("member_kinds") or {}) <= {"reel", "post", "unknown"} and bool(cluster.get("member_kinds"))
-    if social and tier != "Do" and kind not in ("aesthetic",):
-        # Interests discovered from feed activity (reels/posts), not maker projects.
-        out.append(("identify", f"What are the key ideas, best long-form resources and notable recent developments in {a}?", 0.9))
-        out.append(("deepen", f"What are good next steps to go deeper into {a} beyond short-form social media?", 0.7))
-        if len(cues) > 1:
-            out.append(("combine", f"Where do {cues[0]} and {cues[1]} overlap, and what connects them?", 0.6))
-        return out
     if kind in ("aesthetic", "combination"):
         out.append(("identify", f"What are the defining traits and common names for designs combining {pair}, "
-                                 f"and how are they made?", 0.9))
-        out.append(("reproduce", f"What workflows and materials reproduce {pair} reliably, and what are their limitations?", 0.7))
-    elif tier == "Do":
-        out.append(("implement", f"How do practitioners implement {a}: key steps, common open-source tools and tradeoffs?", 0.9))
-        out.append(("limits", f"What are the main failure modes and limitations of {a}, and how are they mitigated?", 0.7))
+                                f"and how are they made?", 0.65))
+        out.append(("reproduce", f"What workflows and materials reproduce {pair} reliably, and what are their "
+                                 f"limitations?", 0.6))
+    elif social:
+        out.append(("identify", f"What are the key ideas, best long-form resources and notable recent developments "
+                                f"in {a}?", 0.65))
+        out.append(("deepen", f"What are good next steps to go deeper into {a} beyond short-form social media?", 0.6))
     else:
-        out.append(("identify", f"What is {a}, what problem does it solve, and how is it typically achieved?", 0.9))
-        out.append(("reproduce", f"What are the practical steps and materials to reproduce {a}?", 0.7))
+        out.append(("implement", f"How do practitioners implement {a}: key steps, common open-source tools and "
+                                 f"tradeoffs?", 0.65))
+        out.append(("limits", f"What are the main failure modes and limitations of {a}, and how are they "
+                              f"mitigated?", 0.6))
     if len(cues) > 1 and kind not in ("aesthetic", "combination"):
-        out.append(("combine", f"How is {cues[0]} combined with {cues[1]} in practice?", 0.6))
+        out.append(("combine", f"Where do {cues[0]} and {cues[1]} overlap, and what connects them?", 0.55))
     return out
 
 
 def derive_questions(store: Store, cluster_id: str) -> list[str]:
-    """Create questions from representative cues; existing questions are kept, not duplicated."""
+    """Create the topic's suggested tasks; existing ones keep their status (kept, declined, answered).
+
+    New tasks start as 'suggested': nothing is researched until the owner keeps it.
+    """
     cl = store.one(
-        "MATCH (cl:InterestCluster {id:$id})<-[:FOR_CLUSTER]-(g:GoalCard {status:'confirmed'}) "
-        "RETURN cl.rep_cues AS rep_cues, cl.kind AS kind, cl.revision AS crev, g.tier AS tier, g.revision AS grev",
+        "MATCH (cl:InterestCluster {id:$id})<-[:FOR_CLUSTER]-(g:GoalCard) WHERE g.status IN ['proposed','confirmed'] "
+        "RETURN cl.rep_cues AS rep_cues, cl.kind AS kind, cl.revision AS crev, g.tier AS tier, g.revision AS grev "
+        "ORDER BY CASE g.status WHEN 'confirmed' THEN 0 ELSE 1 END LIMIT 1",
         {"id": cluster_id},
     )
     if not cl:
         return []
     cl["member_kinds"] = _member_kinds(store, cluster_id)
+    templates = question_templates(cl, cl["tier"])
+    ids = ["q-" + hashlib.sha1(f"{cluster_id}|{k}|{t}".encode()).hexdigest()[:12] for k, t, _ in templates]
+    # Only the current wording of each task is offered; an outdated suggestion nobody acted on retires.
+    store.query(
+        "MATCH (:InterestCluster {id:$cl})-[:MOTIVATES]->(q:Question {status:'suggested'}) "
+        "WHERE q.origin IS NULL AND NOT q.id IN $ids SET q.status='retired', q.retired_at=datetime()",
+        {"cl": cluster_id, "ids": ids})
     created = []
-    for kind, text, priority in question_templates(cl, cl["tier"]):
-        qid = "q-" + hashlib.sha1(f"{cluster_id}|{kind}|{text}".encode()).hexdigest()[:12]
+    for (kind, text, priority), qid in zip(templates, ids):
         row = store.one(
             "MATCH (cl:InterestCluster {id:$cl}) MERGE (q:Question {id:$id}) "
-            "ON CREATE SET q.text=$text, q.kind=$kind, q.priority=$priority, q.status='open', q.cues=$cues, "
+            "ON CREATE SET q.text=$text, q.kind=$kind, q.priority=$priority, q.status='suggested', q.cues=$cues, "
             "  q.created_at=datetime(), q.cluster_revision=$crev, q.goal_revision=$grev, q.new=true "
             "ON MATCH SET q.new=false "
             "MERGE (cl)-[:MOTIVATES]->(q) RETURN q.new AS new",
@@ -174,6 +203,13 @@ def derive_questions(store: Store, cluster_id: str) -> list[str]:
         if row and row["new"]:
             created.append(qid)
     return created
+
+
+def keep_suggestions(store: Store, cluster_id: str) -> list[str]:
+    """Keep every task still waiting on the topic (declined ones stay declined); returns the kept ids."""
+    return [r["id"] for r in store.query(
+        "MATCH (:InterestCluster {id:$cl})-[:MOTIVATES]->(q:Question {status:'suggested'}) "
+        "SET q.status='open', q.kept_at=datetime() RETURN q.id AS id", {"cl": cluster_id})]
 
 
 def add_open_question(store: Store, cluster_id: str, text: str, origin: str) -> str:

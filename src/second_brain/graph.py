@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, timezone
 from typing import Any
 
+from relate.exceptions import DataError
+
 from . import queries as Q
 from .config import Settings
 from .store import Store
@@ -258,24 +260,30 @@ def recluster(store: Store, settings: Settings, touched: set[str], today: date |
     profile = settings.profile
     if not touched:
         return []
-    if len(touched) > FULL_SCOPE_AT:
+    def whole_graph() -> tuple[set[str], list[str]]:
         # A bulk import touches most of the graph; walking 3-hop neighbourhoods from every
         # item costs more than taking the whole active graph as scope.
-        scope = {r["id"] for r in store.query(
+        everything = {r["id"] for r in store.query(
             "MATCH (:Activity {active:true})-[:ON_CONTENT]->(c:Content) RETURN DISTINCT c.id AS id")} | set(touched)
-        old_clusters = [r["id"] for r in store.query(
+        return everything, [r["id"] for r in store.query(
             "MATCH (:Profile {id:$p})-[:HAS_INTEREST]->(cl:InterestCluster) "
             "WHERE coalesce(cl.origin,'graph') <> 'user' RETURN cl.id AS id", {"p": profile})]
+
+    if len(touched) > FULL_SCOPE_AT:
+        scope, old_clusters = whole_graph()
     else:
-        scope, olds = set(touched), set()
-        ids = sorted(touched)
-        for i in range(0, len(ids), 50):
-            part = {"ids": ids[i:i + 50]}
-            scope |= {r["id"] for r in store.query(Q.GET_CLUSTER_NEIGHBORS, part) if r["id"]}
-            for r in store.query(Q.GET_CLUSTER_MEMBERSHIP, part):
-                olds.add(r["id"])
-                scope.add(r["member"])
-        old_clusters = sorted(olds)
+        try:
+            scope, olds = set(touched), set()
+            ids = sorted(touched)
+            for i in range(0, len(ids), 50):
+                part = {"ids": ids[i:i + 50]}
+                scope |= {r["id"] for r in store.query(Q.GET_CLUSTER_NEIGHBORS, part) if r["id"]}
+                for r in store.query(Q.GET_CLUSTER_MEMBERSHIP, part):
+                    olds.add(r["id"])
+                    scope.add(r["member"])
+            old_clusters = sorted(olds)
+        except DataError:  # densely linked items: the 3-hop walk outgrows the engine's value limit
+            scope, old_clusters = whole_graph()
     items = _load_items(store, sorted(scope))
     edge_rows = store.query(
         "MATCH (a:Activity)-[r:REPEATED_CUE_IN]->(b:Activity), (a)-[:ON_CONTENT]->(ca:Content), (b)-[:ON_CONTENT]->(cb:Content) "
@@ -400,6 +408,8 @@ def update(store: Store, settings: Settings, touched: set[str], today: date | No
     refresh_cue_support(store)
     from .interests import apply_archives
     apply_archives(store, settings.profile)
+    from .topic_graph import apply_strips
+    apply_strips(store, settings.profile)
     return {"links": links, "changed_clusters": changed}
 
 

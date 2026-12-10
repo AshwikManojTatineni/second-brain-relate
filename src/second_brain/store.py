@@ -26,7 +26,7 @@ SCHEMA_VERSION = 1
 LABELS = [
     "Profile", "Activity", "Content", "Topic", "Cue", "InterestCluster", "GoalCard",
     "Question", "Claim", "Source", "ResearchRun", "Feedback", "Brief", "ReviewItem",
-    "ImportBatch", "Transition",
+    "ImportBatch", "Transition", "ArchivedInterest", "InterestGroup", "TopicStrip", "GuidePlan", "ReadPassage", "ChatTurn", "TopicDirection", "ContextSet",
 ]
 
 

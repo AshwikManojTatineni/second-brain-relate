@@ -61,3 +61,44 @@ def test_dismissed_suggestion_is_not_offered_again(make_profile):
     assert interests.dismiss(st, s.profile, all_proposed=True) == 1
     assert not st.query("MATCH (g:GoalCard {status:'proposed'}) RETURN g.id AS id")
     assert interests.ask(st, s.profile, proposed[0]["id"], "my own question?").startswith("q-")
+
+
+def test_web_owner_controls(make_profile):
+    from fastapi.testclient import TestClient
+
+    from second_brain.web import create_app
+
+    s, st = make_profile("private-web", events=_events(), confirm=False)
+    c = TestClient(create_app(s, st))
+    page = c.get("/").text
+    assert "Decline" in page and "Keep" in page and "priority" in page and "Archive topic" in page and "Confirm with this tier" not in page
+    proposed = [g for g in c.get("/api/state").json()["goals"] if g["status"] == "proposed"]
+    assert len(proposed) == 2
+    assert c.post(f"/api/goals/{proposed[0]['id']}/dismiss").json() == {"dismissed": 1}
+    assert c.post("/api/goals/nope/dismiss").status_code == 400
+    assert c.post("/api/goals-dismiss-all").json() == {"dismissed": 1}
+    g = c.post("/api/goals", json={"topics": "slam, lidar", "tier": "Do", "questions": "Best kit?\n"}).json()
+    assert g["evidence"] == 4 and g["tier"] == "Do"
+    assert c.post("/api/goals", json={"topics": ""}).status_code == 400
+    topics = c.get("/api/interests").json()
+    assert any(t["origin"] == "user" for t in topics)
+    found = next(t for t in topics if t["origin"] != "user")
+    assert c.post(f"/api/interests/{found['id']}/archive", json={"reason": "old"}).status_code == 200
+    assert [t["id"] for t in c.get("/api/interests?archived=true").json()] == [found["id"]]
+    assert c.post(f"/api/interests/{found['id']}/restore").status_code == 200
+    assert c.post("/api/questions", json={"ref": g["goal"], "text": "Cheapest lidar?"}).json()["question"].startswith("q-")
+
+
+def test_set_goal_on_any_topic(make_profile):
+    s, st = make_profile("private-set", events=_events(), confirm=False)
+    interests.dismiss(st, s.profile, all_proposed=True)
+    cl = graph.clusters(st, s.profile)[0]
+    out = interests.set_goal(st, s.profile, cl["id"], "Watch")
+    assert out["tier"] == "Watch" and out["questions"]
+    assert {g["cluster_id"] for g in pipeline.rank_gaps(st, s)["ranked"]} == {cl["id"]}
+    interests.archive(st, s.profile, cl["id"])
+    try:
+        interests.set_goal(st, s.profile, cl["id"])
+        raise AssertionError("archived topic accepted a goal")
+    except ValueError:
+        pass

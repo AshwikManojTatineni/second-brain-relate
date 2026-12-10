@@ -62,7 +62,7 @@ TOOLS: list[dict[str, Any]] = [
      "description": "Proposed and confirmed research goals, one per strong interest cluster.",
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "confirm_goal",
-     "description": "Confirm (optionally retitle) a proposed goal after the user agrees. Confirmed goals generate questions.",
+     "description": "Keep a suggested goal (optionally retitled) after the user agrees. A kept goal becomes an approach guide: research on how this specific approach is done, who has already done it, and similar approaches.",
      "inputSchema": {"type": "object", "required": ["goal_id"],
                      "properties": {"goal_id": {"type": "string"}, "title": {"type": "string"}}}},
     {"name": "next_research_questions",
@@ -86,19 +86,19 @@ TOOLS: list[dict[str, Any]] = [
                      "properties": {"left": {"type": "string"}, "right": {"type": "string"},
                                     "winner": {"type": "string", "enum": ["left", "right"]}}}},
     {"name": "add_goal",
-     "description": "Create a goal the user defines themselves (no suggestion needed): topics, tier "
-                    "(Watch = keep an eye on, Learn = understand, Do = build/practise), optional title and questions.",
+     "description": "Create a goal the user defines themselves (no suggestion needed): topics, optional title, "
+                    "priority 0-100 and their own questions. It is researched as an approach guide.",
      "inputSchema": {"type": "object", "required": ["topics"],
                      "properties": {"topics": {"type": "array", "items": {"type": "string"}},
                                     "title": {"type": "string"},
-                                    "tier": {"type": "string", "enum": ["Watch", "Learn", "Do"], "default": "Learn"},
+                                    "priority": {"type": "number"},
                                     "questions": {"type": "array", "items": {"type": "string"}}}}},
     {"name": "ask_question",
      "description": "Add the user's own research question under a goal or interest (id or label).",
      "inputSchema": {"type": "object", "required": ["ref", "text"],
                      "properties": {"ref": {"type": "string"}, "text": {"type": "string"}}}},
     {"name": "dismiss_suggestion",
-     "description": "Dismiss a suggested goal the user does not want, or all suggestions with all=true.",
+     "description": "Decline a goal the user does not want (a suggestion or a kept goal), or all suggestions with all=true. Declined goals are not offered again.",
      "inputSchema": {"type": "object", "properties": {"goal_id": {"type": "string"}, "all": {"type": "boolean"}}}},
     {"name": "archive_interest",
      "description": "Archive an interest the user says is outdated. It stops generating goals and research, "
@@ -108,6 +108,26 @@ TOOLS: list[dict[str, Any]] = [
     {"name": "restore_interest",
      "description": "Restore an archived interest.",
      "inputSchema": {"type": "object", "required": ["ref"], "properties": {"ref": {"type": "string"}}}},
+    {"name": "set_goal_priority",
+     "description": "Set how much a kept goal matters to the user, 0-100 (50 neutral). Higher moves its research "
+                    "questions up the queue.",
+     "inputSchema": {"type": "object", "required": ["goal_id", "priority"],
+                     "properties": {"goal_id": {"type": "string"}, "priority": {"type": "number"}}}},
+    {"name": "get_interest_map",
+     "description": "K-means map of the user's interests: groups of related interests with their top cues, "
+                    "and SIMILAR_TO links between interests (shared cues and score). Use to explore nearby interests.",
+     "inputSchema": {"type": "object", "properties": {"rebuild": {"type": "boolean"}}}},
+    {"name": "get_topic_evidence",
+     "description": "The proof behind one interest: the user's posts in it (title, date, like/save), the cues "
+                    "they share, the repeat links between them and nearby interests. Use before asking the user "
+                    "to keep or decline it.",
+     "inputSchema": {"type": "object", "required": ["ref"], "properties": {"ref": {"type": "string"}}}},
+    {"name": "strip_from_topic",
+     "description": "Remove a post (kind=post, value=content id) or a cue (kind=cue, value=cue name) that the "
+                    "user says does not belong to an interest. It stays removed across rebuilds.",
+     "inputSchema": {"type": "object", "required": ["ref", "kind", "value"],
+                     "properties": {"ref": {"type": "string"}, "kind": {"type": "string", "enum": ["post", "cue"]},
+                                    "value": {"type": "string"}}}},
     {"name": "list_interests",
      "description": "Current interests (found from activity or set by the user), or archived ones.",
      "inputSchema": {"type": "object", "properties": {"archived": {"type": "boolean"}}}},
@@ -173,12 +193,41 @@ def call_tool(store: Store, settings: Settings, name: str, args: dict[str, Any])
             return pipeline.record_vote(store, settings, args["left"], args["right"], args["winner"])
         except (KeyError, ValueError) as exc:
             raise ToolError(str(exc)) from None
+    if name == "get_interest_map":
+        from . import interest_map
+        if args.get("rebuild"):
+            interest_map.rebuild_map(store, settings.profile)
+        m = interest_map.read_map(store, settings.profile)
+        return {"groups": [{**g, "interests": [{k: i[k] for k in ("id", "label", "similarity", "goals")}
+                                               for i in g["interests"]]} for g in m["groups"]],
+                "similar": m["similar"]}
+    if name in ("get_topic_evidence", "strip_from_topic"):
+        from . import topic_graph
+        try:
+            if name == "strip_from_topic":
+                return topic_graph.strip(store, settings.profile, args["ref"], args["kind"], args["value"])
+            g = topic_graph.topic_graph(store, settings.profile, args["ref"])
+            g["posts"] = [{k: (_clip(v, 160) if k == "title" else v) for k, v in p.items() if k != "cues_shown"}
+                          for p in g["posts"][:60]]
+            g["repeats"] = g["repeats"][:60]
+            return g
+        except (KeyError, ValueError) as exc:
+            raise ToolError(str(exc.args[0] if exc.args else exc)) from None
+    if name == "set_goal_priority":
+        from . import interests
+        try:
+            return interests.set_priority(store, settings.profile, args["goal_id"], args["priority"])
+        except (KeyError, ValueError) as exc:
+            raise ToolError(str(exc.args[0] if exc.args else exc)) from None
     if name in ("add_goal", "ask_question", "dismiss_suggestion", "archive_interest", "restore_interest", "list_interests"):
         from . import interests
         try:
             if name == "add_goal":
-                return interests.add_user_goal(store, settings.profile, args.get("title") or "", list(args.get("topics") or []),
-                                               args.get("tier") or "Learn", list(args.get("questions") or []))
+                out = interests.add_user_goal(store, settings.profile, args.get("title") or "", list(args.get("topics") or []),
+                                              "Learn", list(args.get("questions") or []))
+                if args.get("priority") is not None:
+                    interests.set_priority(store, settings.profile, out["goal"], args["priority"])
+                return out
             if name == "ask_question":
                 return {"question": interests.ask(store, settings.profile, args["ref"], args["text"])}
             if name == "dismiss_suggestion":

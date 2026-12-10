@@ -26,6 +26,53 @@
   button.ghost { border:1px solid var(--line); background:#fff; color:var(--ink); padding:6px 12px; border-radius:6px; cursor:pointer; font:inherit; }
   pre { white-space:pre-wrap; background:#fafaf8; border:1px solid var(--line); border-radius:8px; padding:12px; font-size:12.5px; }
   svg text { font-size:11px; fill:var(--ink); }
+  a.tname { color:var(--ink); text-decoration:none; } a.tname:hover b { color:var(--accent); text-decoration:underline; }
+  .rgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:12px; }
+  a.rcard { color:var(--ink); text-decoration:none; display:block; margin:0; } a.rcard:hover { border-color:var(--accent); }
+  .bar { height:4px; background:var(--line); border-radius:2px; margin:8px 0 4px; overflow:hidden; } .bar i { display:block; height:100%; background:var(--accent); transition:width .7s cubic-bezier(.32,.72,0,1); }
+  .hero { display:grid; grid-template-columns:minmax(220px,400px) 1fr; gap:20px; align-items:start; }
+  @media (max-width:600px) { .hero { grid-template-columns:1fr; } }
+  #stairs { width:100%; max-width:400px; cursor:pointer; }
+  ol.steps { padding-left:22px; } ol.steps li { padding:6px 8px; border-radius:6px; cursor:pointer; margin-bottom:4px; } ol.steps li:hover, ol.steps li.on { background:#eef2fb; }
+  a.cite { display:inline-block; min-width:18px; padding:0 4px; font-size:11px; line-height:16px; text-align:center; border:1px solid var(--line); border-radius:4px; text-decoration:none; color:var(--accent); vertical-align:1px; }
+  .finding { margin:4px 0 0 12px; } .src { padding:6px 4px; border-radius:6px; transition:background .7s; } .src.flash { background:#fff4e5; }
+  .tcard .tthumb { float:right; margin:0 0 6px 12px; } .tcard::after { content:""; display:block; clear:both; }
+  .thumb { background:#fbfbfa; border:1px solid var(--line); border-radius:8px; } .tags-line { margin-bottom:4px; }
+  .tray { margin:6px 0; } .ing { display:inline-block; background:#eef2fb; color:var(--accent); border-radius:99px; padding:3px 10px; margin:2px; font-size:13px; }
+  .ing a { color:var(--bad); text-decoration:none; margin-left:4px; }
+  .part { margin-top:8px; padding:6px 10px; border-left:3px solid #cdd9f3; background:#fafbfe; border-radius:4px; } .part.meet { border-color:#e2c48a; } .part.result { border-color:var(--ok); }
+  .refc { display:inline-block; font-size:12px; margin:3px 3px 0 0; padding:1px 7px; border:1px solid var(--line); border-radius:4px; text-decoration:none; color:var(--ink); background:#fff; }
+  svg.mmap text.ml { font:13px system-ui, sans-serif; fill:var(--ink); paint-order:stroke; stroke:#fff; stroke-width:3px; } svg.mmap .s { font-size:11px; fill:var(--mute); }
+  svg.mmap text.mb { font:600 14px system-ui, sans-serif; fill:var(--ink); } svg.mmap text.mc { font:600 13px system-ui, sans-serif; fill:#fff; } svg.mmap text.mc.s { fill:#cfd3da; font-weight:400; }
+  svg.mmap .mn { cursor:pointer; } .mlegend { margin:4px 0; } .mdetail { background:#fafaf8; margin-top:8px; }
+  svg.viz text { font:12px system-ui, sans-serif; fill:var(--ink); } svg.viz .vh { fill:var(--mute); font-weight:600; }
+  svg.viz .l { stroke:#c8cfdc; fill:none; } svg.viz .lm { stroke:#e2a73a; fill:none; stroke-width:1.4; } svg.viz .lp { stroke:var(--accent); fill:none; opacity:.55; }
+  svg.viz .vi rect { fill:#eef2fb; stroke:var(--accent); } svg.viz .vr rect { fill:#fff; stroke:#b9c3d6; } svg.viz .vr { cursor:pointer; }
+  svg.viz .vr.m rect { stroke:#e2a73a; fill:#fff8ec; } svg.viz .vp rect { fill:#f3faf5; stroke:var(--ok); }
+  .dlgback { position:fixed; inset:0; background:rgba(0,0,0,.25); display:flex; align-items:center; justify-content:center; z-index:50; }
+  .dlg { max-width:640px; width:92%; max-height:80vh; overflow:auto; } .pvn { margin:4px 0; font-size:13px; } .pvtext { white-space:pre-wrap; font-size:12px; background:#fafaf8; padding:8px; border-radius:6px; }
+  .chatgrid { display:grid; grid-template-columns:minmax(240px,300px) 1fr; gap:14px; align-items:start; }
+  @media (max-width:760px) { .chatgrid { grid-template-columns:1fr; } }
+  .lenspick { position:sticky; top:8px; max-height:calc(100vh - 24px); overflow:auto; }
+  .lrow { display:flex; gap:6px; align-items:center; font-size:13px; margin-top:4px; cursor:pointer; } .lrow a { color:var(--bad); text-decoration:none; }
+  .ltopic { border-top:1px solid var(--line); padding:6px 0; } .ltopic.on { background:#f6f8fd; }
+  .chip { border:1px solid var(--line); background:#fff; border-radius:99px; padding:2px 9px; margin:2px 2px 0 0; font:inherit; font-size:12.5px; cursor:pointer; }
+  .chip.on { background:#eef2fb; border-color:#cdd9f3; color:var(--accent); } .chip:disabled { cursor:default; }
+  .ctx { margin-top:8px; font-size:13px; } .mine { margin-top:6px; padding-left:8px; border-left:2px solid var(--line); }
+  .seg { gap:4px; margin-bottom:12px; } .seg button { border:1px solid var(--line); background:#fff; padding:6px 12px; border-radius:6px; cursor:pointer; font:inherit; color:var(--mute); }
+  .seg button.on { background:#eef2fb; color:var(--accent); border-color:#cdd9f3; font-weight:600; }
+  .tag.dir { background:#eef2fb; } .tag.dir a { color:var(--bad); text-decoration:none; margin-left:4px; }
+  .thread { display:flex; flex-direction:column; gap:10px; margin-bottom:12px; }
+  .msg { max-width:88%; } .msg.me { align-self:flex-end; } .msg.ai { align-self:flex-start; }
+  .msg .bub { padding:10px 14px; border-radius:14px; border:1px solid var(--line); background:var(--card); }
+  .msg.me .bub { background:#eef2fb; border-color:#cdd9f3; border-bottom-right-radius:4px; } .msg.ai .bub { border-bottom-left-radius:4px; }
+  .msg .who { font-size:11px; color:var(--mute); margin:0 0 2px 6px; } .msg .when { font-size:11px; color:var(--mute); margin:2px 6px 0; } .msg.me .when { text-align:right; }
+  .srcc { border:1px solid var(--line); border-radius:10px; padding:8px 10px; margin-top:8px; background:#fafaf8; } .srcc.off { opacity:.55; }
+  .took { margin-top:6px; padding-left:10px; border-left:2px solid #cfe3d7; } .took.dropped { border-left-color:#f0d0cd; }
+  .quote { font-size:12.5px; color:#3a3a3e; font-style:italic; margin:2px 0; } .passage { font-size:12.5px; margin:4px 0; padding:6px 8px; background:#fff; border-radius:6px; }
+  .cites { margin-top:6px; } .cref { font-size:12.5px; margin-top:2px; } .cref summary { cursor:pointer; color:var(--accent); }
+  button.sm { padding:2px 8px; font-size:12px; }
+  .composer { position:sticky; bottom:8px; box-shadow:0 4px 18px rgba(0,0,0,.06); } .composer textarea { width:100%; padding:8px; font:inherit; border:1px solid var(--line); border-radius:8px; resize:vertical; margin-bottom:6px; }
   .ab { display:grid; grid-template-columns:1fr 1fr; gap:12px; } .ab .card { cursor:pointer; } .ab .card:hover { border-color:var(--accent); }
 </style>
 </head>
@@ -34,28 +81,43 @@
 <nav id="tabs"></nav>
 <main>
   <section id="inbox"></section>
-  <section id="graph"></section>
+  <section id="graph"><div id="map"></div><div id="clusterg"></div></section>
   <section id="goals"></section>
-  <section id="research"></section>
-  <section id="brief"></section>
+  <section id="topic"></section>
+  <section id="results"></section>
+  <section id="chat"></section>
 </main>
+<script src="/static/hairline-kernel.js"></script>
 <script>
-const TABS = [["inbox","Inbox"],["graph","Activity → cluster graph"],["goals","Topics & goals"],["research","Research trace"],["brief","Cited brief & A/B"]];
+const TABS = [["inbox","Inbox"],["graph","Activity → cluster graph"],["goals","Topics & goals"],["chat","Chat"]];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S = null;
-function tabs() {
-  $("tabs").innerHTML = TABS.map(([id, label], i) => `<button data-t="${id}" class="${i? "":"on"}">${label}</button>`).join("");
-  $("tabs").onclick = (e) => { const t = e.target.dataset.t; if (!t) return;
-    document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-    document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t)); };
-  $("inbox").classList.add("on");
+// Routing: #/<tab> shows a tab; #/topic/<id> is a page of its own with that topic's network graph.
+function show(t) {
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === t));
 }
+function route() {
+  const h = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  if (h === "chat" || h.startsWith("chat/")) { show("chat"); renderChat(h.startsWith("chat/") ? h.slice(5) : null); return; }
+  if (h.startsWith("results/")) { show("results"); renderResultPage(h.slice(8)); scrollTo(0, 0); return; }
+  if (h.startsWith("topic/")) { const id = h.slice(6); show("goals"); document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === "topic")); renderTopicPage(id); scrollTo(0, 0); return; }
+  CUR = null; RCUR = null; show(TABS.some(([id]) => id === h) ? h : "inbox");
+  if (h === "results") { show("results"); renderResults(); }
+}
+function tabs() {
+  $("tabs").innerHTML = TABS.map(([id, label]) => `<button data-t="${id}">${label}</button>`).join("");
+  $("tabs").onclick = (e) => { const t = e.target.dataset.t; if (t) location.hash = "#/" + t; };
+  window.onhashchange = route; route();
+}
+const topicHref = (id) => "#/topic/" + encodeURIComponent(id);
 async function load() {
-  S = await (await fetch("/api/state")).json();
+  S = await (await fetch("/api/state")).json(); TOPICS = null; MAP = null;
   $("prof").textContent = `${S.profile} · ${S.mode}`;
   $("head").textContent = `taste head: ${S.head.active}` + (S.head.fallback ? ` (${S.head.fallback})` : "");
-  renderInbox(); renderGoals(); renderResearch(); renderBrief(); renderGraph();
+  renderInbox(); renderGraph(); renderMap();
+  await renderGoals(); if (CUR) renderTopicPage(CUR);
 }
 function renderInbox() {
   $("inbox").innerHTML = `
@@ -81,52 +143,767 @@ async function renderGraph() {
   cls.forEach(c => { svg += `<rect x="${cx-150}" y="${cy[c.id]-14}" width="270" height="28" rx="6" fill="${c.status === "active" ? "#eef2fb" : "#f0f0ee"}" stroke="#2f6fde"/><text x="${cx-140}" y="${cy[c.id]+4}">${esc(c.label)} (${c.score})</text>`; });
   acts.forEach(a => { svg += `<circle cx="${ax}" cy="${ay[a.id]}" r="5" fill="${a.action === "save" ? "#2f6fde" : "#999"}"/><text x="${ax+10}" y="${ay[a.id]+4}">${esc((a.title||"(untitled)").slice(0,44))} · ${a.action} · ${a.day || "undated"}</text>`; });
   svg += `</svg>`;
-  $("graph").innerHTML = `<div class="card"><div class="mute">Left: interest clusters. Middle: every accepted like/save (own activity node). Blue lines: HAS_MEMBER. Green arcs: REPEATED_CUE_IN (solid = earlier→later, dashed = chronology unknown). Hover an arc for shared cues.</div>${svg}</div>
-  ${S.clusters.map(c => `<div class="card"><b>${esc(c.label)}</b> <span class="tag">${c.kind}</span> <span class="s-${c.status}">${c.status}</span> ${c.research_ready ? '<span class="tag">research-ready</span>' : ""}
+  $("clusterg").innerHTML = `<div class="card"><b>Activity → cluster graph</b><div class="mute">Left: interest clusters. Middle: every accepted like/save (own activity node). Blue lines: HAS_MEMBER. Green arcs: REPEATED_CUE_IN (solid = earlier→later, dashed = chronology unknown). Hover an arc for shared cues.</div>${svg}</div>
+  ${S.clusters.map(c => `<div class="card"><a href="${topicHref(c.id)}" class="tname"><b>${esc(c.label)}</b></a> <span class="tag">${c.kind}</span> <span class="s-${c.status}">${c.status}</span> ${c.research_ready ? '<span class="tag">research-ready</span>' : ""}
    <div class="mute">distinct content ${c.size} · known days ${c.days} · ${c.first_day} → ${c.latest_day} · coherence ${c.coherence} · revision ${c.revision}</div>
    ${(c.paths||[]).map(p => `<div class="mute">“${esc(p.from_title)}” (${p.from_day || "undated"}) ${p.chronology === "forward" ? "→" : "↔"} “${esc(p.to_title)}” (${p.to_day || "undated"}) · shared ${esc((p.shared||[]).join(", "))}</div>`).join("")}</div>`).join("")}`;
 }
-function renderGoals() {
-  $("goals").innerHTML = S.goals.map(g => `<div class="card"><div class="row"><b>${esc(g.title)}</b><span class="tag">${g.tier}</span><span class="s-${g.status}">${g.status}</span><span class="mute">rev ${g.revision}</span></div>
-   <div class="mute">cluster: ${esc(g.cluster_label)} — ${esc(g.rationale)}</div><div class="mute">public scope: ${esc((g.public_scope||[]).join(", "))}</div>
-   ${g.status === "proposed" ? `<div class="row" style="margin-top:8px"><button class="act" onclick="confirmGoal('${g.id}')">Confirm goal</button>
-     <select id="tier-${g.id}"><option>Learn</option><option>Do</option><option>Watch</option></select><button class="ghost" onclick="confirmGoal('${g.id}', true)">Confirm with tier</button></div>` : ""}</div>`).join("") || '<div class="card mute">No goals yet: clusters need 3 distinct items over 2 known days.</div>';
-  $("goals").innerHTML += `<div class="card"><b>Ranked research gaps</b>${S.gaps.map((q, i) => `<div>${i+1}. <span class="s-${q.status}">[${q.status}]</span> ${esc(q.text)} <span class="mute">score ${q.score.toFixed(2)} · ${esc(q.reasons.join(" "))}</span></div>`).join("") || '<div class="mute">No open gaps.</div>'}</div>`;
+const GUIDE = [
+  ["How it's done", "what defines this specific approach, and the techniques, tools and steps it uses"],
+  ["Who has done it", "creators, projects and works that already did this or something close, and how each differs"],
+  ["Similar approaches", "related ways to get there, compared on results, effort and limitations"],
+];
+const post = (url, body) => fetch(url, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body || {})})
+  .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) alert(j.detail || "failed"); return j; });
+let goalFilter = "", TOPICS = null, MAP = null, GOALBLOCK = () => "";
+const slider = (id, val, live) => `<label class="row mute" title="How much this goal matters to you. 50 is neutral; higher moves its research up the queue.">priority
+  <input type="range" min="0" max="100" step="5" value="${val ?? 50}" id="${id}" oninput="this.nextElementSibling.textContent=this.value" ${live ? `onchange="setPriority('${live}', this.value)"` : ""}>
+  <b style="min-width:2.2em">${val ?? 50}</b></label>`;
+// A small hairline picture of a topic: its top tags as rings on an arc, its posts as dots tied to them.
+function thumb(tp) {
+  if (!tp) return "";
+  const tags = tp.tags.slice(0, 5), W = 160, H = 90, max = Math.max(1, ...tags.map(g => g.n));
+  const tx = (i) => 18 + i * ((W - 36) / Math.max(1, tags.length - 1 || 1)), ty = (i) => 26 + 10 * Math.sin(i * 1.3);
+  const n = Math.min(8, tp.size || 0), dots = [...Array(n)].map((_, j) => [14 + j * ((W - 28) / Math.max(1, n - 1)), 74]);
+  const lines = dots.map(([x, y], j) => [j % tags.length, (j * 3 + 1) % tags.length].filter((v, k, a) => a.indexOf(v) === k)
+    .map(i => `<line x1="${x}" y1="${y}" x2="${tags.length > 1 ? tx(i) : W / 2}" y2="${ty(i)}"/>`).join("")).join("");
+  return `<svg class="thumb" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-label="${esc(tags.map(g => g.name).join(", "))}">
+    <g stroke="#b9c3d6" stroke-width="0.7" fill="none">${tags.length ? lines : ""}</g>
+    <g stroke="var(--accent)" stroke-width="1.1" fill="#fff">${tags.map((g, i) => `<circle cx="${tags.length > 1 ? tx(i) : W / 2}" cy="${ty(i)}" r="${4 + 7 * Math.sqrt(g.n / max)}"><title>${esc(g.name)} · ${g.n}</title></circle>`).join("")}</g>
+    <g stroke="#6b6b70" stroke-width="1" fill="#fff">${dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.6"/>`).join("")}</g></svg>`;
 }
-async function confirmGoal(id, withTier) {
-  const body = withTier ? {tier: $(`tier-${id}`).value} : {};
-  await fetch(`/api/goals/${id}/confirm`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(body)}); load();
+let CATBY = {};
+async function ensureCat() {
+  if (!CAT) CAT = await (await fetch("/api/chat/catalog")).json();
+  CATBY = Object.fromEntries(CAT.topics.map(t => [t.id, t]));
 }
-function renderResearch() {
-  $("research").innerHTML = `<div class="card row"><button class="act" onclick="research('live')">Run live research</button><button class="ghost" onclick="research('replay')">Run replay (fixture)</button>
-    <label class="mute"><input type="checkbox" id="approve"> approve outbound request (private profiles)</label><span id="rstatus" class="mute"></span></div>
-    <div class="card"><b>Runs</b>${S.runs.map(r => `<div><a href="#" onclick="trace('${r.id}');return false">${r.id}</a> <span class="tag">${r.backend === "live" ? "LIVE" : "REPLAY"}</span> <span class="s-${r.status}">${r.status}</span> ${esc(r.question)} <span class="mute">${esc(r.provider)}/${esc(r.model)} ${esc(r.error || "")}</span></div>`).join("") || '<div class="mute">No runs yet.</div>'}</div>
-    <div class="card"><b>Egress audit (local)</b>${S.audit.map(a => `<div class="mute">${a.approved ? "approved" : "held"} · ${esc(a.decision)} · “${esc(a.preview.query)}” → ${esc(a.preview.provider)}</div>`).join("") || '<div class="mute">empty</div>'}</div><div id="trace"></div>`;
+async function renderGoals() {
+  await ensureCat();
+  if (!TOPICS) TOPICS = await Promise.all([
+    fetch("/api/interests").then(r => r.json()), fetch("/api/interests?archived=true").then(r => r.json())]);
+  const [topics, archived] = TOPICS;
+  const byCluster = {};
+  S.goals.forEach(g => (byCluster[g.cluster_id] ||= []).push(g));
+  const proposed = S.goals.filter(g => g.status === "proposed").length;
+  const byTask = {};
+  (S.tasks || []).forEach(q => (byTask[q.cluster_id] ||= []).push(q));
+  const KIND = {approach: "How it's done", similar: "Similar approaches", precedent: "Who has done it", identify: "Key ideas",
+    deepen: "Go deeper", combine: "Overlap", reproduce: "Reproduce", implement: "Implement", limits: "Limits", unknown: "Your question"};
+  const taskRow = (q, tid) => {
+    const kept = !["suggested", "declined"].includes(q.status);
+    return `<div class="row task" style="margin:4px 0 0 12px">
+      <span class="tag">${KIND[q.kind] || esc(q.kind)}</span>
+      <a href="${topicHref(tid)}" style="flex:1;color:inherit" title="Open the network graph of past activity behind this topic">${esc(q.text)}</a>
+      ${kept ? `<span class="s-confirmed">kept${q.status !== "open" ? " · " + esc(q.status) : ""}</span>` : ""}
+      ${q.status === "declined" ? `<button class="ghost" onclick="taskAct('${q.id}','keep')">Keep</button>`
+        : `${kept ? "" : `<button class="act" onclick="taskAct('${q.id}','keep')" title="Keep: research this task">Keep</button>`}
+           <button class="ghost" style="color:var(--bad)" onclick="taskAct('${q.id}','decline')" title="Decline: do not research this task">Decline</button>`}</div>`;
+  };
+  const goalBlock = GOALBLOCK = (g, tid) => {
+    const kept = g.status === "confirmed";
+    const ts = byTask[tid] || [], live = ts.filter(q => q.status !== "declined"), gone = ts.filter(q => q.status === "declined");
+    const waiting = ts.filter(q => q.status === "suggested").length;
+    return `<div class="row"><b>${esc(g.title)}</b><span class="s-${g.status}">${kept ? "kept" : "suggested"}</span>
+      ${g.origin === "user" ? '<span class="tag">yours</span>' : ""}</div>
+      <div class="mute">${esc(g.rationale || "")}</div>
+      <div class="row" style="margin-top:6px">
+      ${kept ? slider(`pr-${g.id}`, g.priority, g.id) : slider(`pr-${g.id}`, g.priority)}
+      ${waiting ? `<button class="act" onclick="keepGoal('${g.id}')" title="Keep every task still waiting below">Keep all ${waiting}</button>` : ""}
+      <button class="ghost" style="color:var(--bad)" onclick="dismissGoal('${g.id}', ${kept})" title="Decline the whole topic: no research for it, and it is not offered again">Decline topic</button></div>
+      ${live.map(q => taskRow(q, tid)).join("")}
+      ${gone.length ? `<details style="margin:4px 0 0 12px"><summary class="mute">${gone.length} declined</summary>${gone.map(q => taskRow(q, tid)).join("")}</details>` : ""}`;
+  };
+  const visible = topics.filter(t => !goalFilter || (t.label || "").toLowerCase().includes(goalFilter));
+  const topicCard = (t) => {
+    const gs = (byCluster[t.id] || []).filter(g => ["proposed", "confirmed"].includes(g.status));
+    return `<div class="card tcard" id="tc-${t.id}"><a href="${topicHref(t.id)}" class="tthumb" title="Open this topic's network graph">${thumb(CATBY[t.id])}</a>
+      <div class="tags-line">${(CATBY[t.id]?.tags || []).slice(0, 6).map(g => `<span class="tag">${esc(g.name)}</span>`).join("")}
+        <a href="#/chat/${encodeURIComponent(t.id)}" class="act sm" style="text-decoration:none;margin-left:6px">Open in chat →</a></div>
+      <div class="row"><a href="${topicHref(t.id)}" class="tname"
+      title="Open this topic's network graph: every post, cue and link from your past activity">▸ <b>${esc(t.label)}</b></a>
+      <span class="tag">${t.origin === "user" ? "yours" : "found in your activity"}</span>
+      <span class="mute">${t.size ?? 0} posts${t.latest_day ? " · last " + esc(t.latest_day) : ""}</span>
+      <span style="flex:1"></span>
+      <button class="ghost" onclick="archiveTopic('${t.id}')" title="Outdated interest: stop goals and research for it. You can restore it later.">Archive topic</button></div>
+      ${gs.map(g => goalBlock(g, t.id)).join("<hr style='border:0;border-top:1px solid var(--line)'>") || `<div class="row" style="margin-top:6px"><span class="mute">No goal.</span>
+        ${slider(`st-${t.id}`, 50)}<button class="ghost" onclick="keepTopic('${t.id}')" title="Keep this topic as an approach-guide goal">Keep as goal</button></div>`}
+      ${gs.some(g => g.status === "confirmed") ? `<div class="row" style="margin-top:6px"><input id="ask-${t.id}" placeholder="Ask your own question about this topic" style="flex:1;padding:6px">
+        <button class="ghost" onclick="askTopic('${t.id}')">Add question</button></div>` : ""}
+      </div>`;
+  };
+  $("goals").innerHTML = `
+  <div class="card"><b>How it works</b>
+    <div>A <b>topic</b> is an interest found from repeated likes and saves, or one you add. Each topic lists suggested tasks; <b>Keep</b> or <b>Decline</b> each one, or use <b>Keep all</b>. Nothing is researched until you keep it. Click a topic or a task to see the posts, cues and repeat links from your past activity behind it.</div>
+    <div style="margin-top:6px">Every topic starts with the <b>approach guide</b> tasks below, then tasks that fit its posts (key ideas, going deeper, how two cues overlap, and so on). Gemini researches the kept ones, each answer cited:</div>
+    <table style="margin-top:4px">${GUIDE.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join("")}</table>
+    <div class="mute" style="margin-top:6px">The <b>priority</b> slider (0–100, 50 neutral) moves a goal's questions up or down the research queue; the learned taste model cannot override it. <b>Decline</b> on a kept goal stops its research. <b>Archive topic</b> hides an outdated interest, and rebuilds keep it archived until you restore it. See related topics in the <b>Interest map</b> tab.</div></div>
+  <div class="card"><b>Add your own goal</b>
+    <div class="row" style="margin-top:6px"><input id="ng-topics" placeholder="Topics, comma-separated (e.g. astrophotography, telescope)" style="flex:2;padding:6px">
+      <input id="ng-title" placeholder="Title (optional)" style="flex:1;padding:6px">${slider("ng-priority", 50)}</div>
+    <textarea id="ng-questions" placeholder="Your own questions, one per line (optional)" style="width:100%;margin-top:6px;padding:6px" rows="2"></textarea>
+    <div class="row"><button class="act" onclick="addGoal()">Add goal</button><span class="mute">Posts you already liked or saved on these topics are linked as evidence.</span></div></div>
+  <div class="card row"><input id="gfilter" placeholder="Filter topics…" value="${esc(goalFilter)}" style="flex:1;padding:6px" oninput="goalFilter=this.value.toLowerCase();renderGoals()">
+    <span class="mute">${visible.length} of ${topics.length} topics · ${proposed} suggestions waiting</span>
+    ${proposed ? `<button class="ghost" style="color:var(--bad)" onclick="dismissAll(${proposed})">Decline all suggestions</button>` : ""}</div>
+  ${(() => {
+    const hasGoal = (t) => (byCluster[t.id] || []).some(g => ["proposed", "confirmed"].includes(g.status));
+    const keptFirst = (a, b) => (byCluster[b.id] || []).some(g => g.status === "confirmed") - (byCluster[a.id] || []).some(g => g.status === "confirmed");
+    const withG = visible.filter(hasGoal).sort(keptFirst), without = visible.filter(t => !hasGoal(t));
+    if (!visible.length) return '<div class="card mute">No topics yet. A topic needs 3 related posts over 2 days, or add your own goal above.</div>';
+    return withG.map(topicCard).join("") + (without.length ? `<details class="card" ${goalFilter ? "open" : ""}><summary><b>Topics without a goal (${without.length})</b>
+      <span class="mute">: declined or never suggested. Keep any of them as a goal.</span></summary>${without.map(topicCard).join("")}</details>` : "");
+  })()}
+  <div class="card"><b>Archived topics</b> ${archived.length ? "" : '<span class="mute">none</span>'}
+    ${archived.map(t => `<div class="row"><span>${esc(t.label)}</span><span class="mute">${t.size ?? 0} posts</span><button class="ghost" onclick="restoreTopic('${t.id}')">Restore</button></div>`).join("")}</div>
+  <div class="card"><b>Ranked research questions</b> <span class="mute">(kept goals only; priority applied)</span>${S.gaps.map((q, i) => `<div>${i+1}. <span class="s-${q.status}">[${q.status}]</span> ${esc(q.text)} <span class="mute">${esc(q.cluster_label)} · priority ${q.goal_priority ?? 50} · score ${q.score.toFixed(2)}</span></div>`).join("") || '<div class="mute">No open questions. Keep or add a goal.</div>'}</div>`;
+  const f = $("gfilter"); if (goalFilter && f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
 }
-async function research(backend) {
-  $("rstatus").textContent = "running…";
-  const r = await fetch("/api/research", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({backend, approve: $("approve").checked})});
-  const j = await r.json(); $("rstatus").textContent = j.error ? `failed: ${j.error}` : `${j.status}${j.message ? ": " + j.message : ""}`;
-  await load(); document.querySelector('nav button[data-t="research"]').click(); if (j.run) trace(j.run);
+// ---- proof graph per topic: every post, cue and repeat link behind it; strip what does not belong
+const TG = {}, SEL = {}, PICK = {};
+let CUR = null;
+async function taskAct(id, what) { const j = await post(`/api/tasks/${id}/${what}`); if (j.task) load(); }
+// The topic page: header, its goal and tasks (keep/decline right here), then the full network graph.
+function renderTopicPage(id) {
+  CUR = id; if (!S) return;
+  const t = (TOPICS?.[0] || []).find(x => x.id === id) || S.clusters.find(c => c.id === id) || {label: id};
+  const gs = S.goals.filter(g => g.cluster_id === id && ["proposed", "confirmed"].includes(g.status));
+  const tasks = (S.tasks || []).filter(q => q.cluster_id === id);
+  $("topic").innerHTML = `<div class="card row"><a href="#/goals">← Topics & goals</a><a href="#/graph">← Cluster graph</a><span style="flex:1"></span>
+      <a class="act" style="text-decoration:none" href="#/chat/${encodeURIComponent(id)}">Open in chat →</a>
+      ${gs.some(g => g.status === "confirmed") ? `<a class="ghost" style="text-decoration:none" href="#/results/${encodeURIComponent(id)}">Research and sources →</a>` : ""}
+      <button class="ghost" onclick="archiveTopic('${id}')">Archive topic</button></div>
+    <div class="card"><h2 style="margin:0 0 4px">${esc(t.label)}</h2>
+      <div class="mute">${t.size ?? "?"} posts${t.latest_day ? " · last " + esc(t.latest_day) : ""}${t.origin === "user" ? " · yours" : " · found in your activity"}</div>
+      ${gs.length ? gs.map(g => `<div style="margin-top:8px">${GOALBLOCK(g, id)}</div>`).join("") : `<div class="row" style="margin-top:6px"><span class="mute">No goal.</span>
+        ${slider(`st-${id}`, 50)}<button class="ghost" onclick="keepTopic('${id}')">Keep as goal</button></div>`}
+      ${!gs.length && tasks.length ? "" : ""}</div>
+    <div class="card"><b>Network graph of your past activity</b><div id="tg-${id}"></div></div>`;
+  drawTopic(id);
 }
-async function trace(id) {
-  const t = await (await fetch(`/api/runs/${id}`)).json();
-  $("trace").innerHTML = `<div class="card"><b>Decision trace ${t.run}</b> <span class="tag">${t.backend === "live" ? "LIVE" : "REPLAY"}</span>
-   <div class="mute">${esc(t.provider)}/${esc(t.model)} · cluster rev ${t.cluster_revision} · goal rev ${t.goal_revision}</div>
-   <ol><li>Signals: ${t.signals.map(s => `“${esc(s.title)}” (${s.action}, ${s.day || "undated"})`).join("; ")}</li>
-   <li>Shared cues: ${t.paths.map(p => esc((p.shared||[]).join(" + "))).join(" · ")}</li>
-   <li>Cluster: ${esc(t.cluster)}</li><li>Goal: ${esc(t.goal)} [${t.tier}]</li><li>Question: ${esc(t.question)}</li>
-   <li>Evidence:<ul>${t.evidence.map(e => `<li><span class="s-${e.status}">[${e.status}/${e.rea_label}]</span> ${esc(e.text)}<div class="mute"><a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${esc(e.source_title)}</a> (${esc(e.locator)}) — “${esc(e.excerpt)}”</div></li>`).join("")}</ul></li></ol></div>`;
+async function fetchTopic(id) {
+  const el = $(`tg-${id}`); if (el && !TG[id]) el.innerHTML = '<div class="mute">Loading the proof…</div>';
+  const r = await fetch(`/api/interests/${encodeURIComponent(id)}/graph`);
+  TG[id] = r.ok ? await r.json() : {error: (await r.json().catch(() => ({}))).detail || "failed"}; PICK[id] = new Set();
+  drawTopic(id);
 }
-async function renderBrief() {
-  const ab = await (await fetch("/api/ab")).json();
-  $("brief").innerHTML = S.clusters.filter(c => c.brief).map(c => `<div class="card"><pre>${esc(c.brief)}</pre></div>`).join("") || '<div class="card mute">No brief yet. Run research first.</div>';
-  if (ab.left) $("brief").innerHTML += `<div class="card"><b>A/B: which should the next run research?</b> <span class="mute">(closest-to-even pair from ${ab.head})</span>
-    <div class="ab"><div class="card" onclick="vote('left')">${esc(ab.left.text)}</div><div class="card" onclick="vote('right')">${esc(ab.right.text)}</div></div></div>`;
-  window._ab = ab;
+function drawTopic(id) {
+  const el = $(`tg-${id}`), g = TG[id]; if (!el) return;
+  if (!g) { fetchTopic(id); return; }
+  if (g.error) { el.innerHTML = `<div class="mute">${esc(g.error)}</div>`; return; }
+  const sel = SEL[id], pick = PICK[id] || new Set();
+  const cueIx = {}; g.cues.forEach((c, i) => cueIx[c.name] = i);
+  // Posts sorted by their first shown cue, so posts sit next to the cue that brought them in.
+  const posts = g.posts.map((p, i) => ({...p, i})).sort((a, b) =>
+    Math.min(...a.cues_shown.map(k => cueIx[k]), 99) - Math.min(...b.cues_shown.map(k => cueIx[k]), 99) || (a.day || "").localeCompare(b.day || ""));
+  const n = posts.length, R2 = Math.max(250, n * 13 / (2 * Math.PI)), R1 = Math.max(120, R2 * 0.58);
+  const W = 2 * R2 + 260, H = 2 * R2 + 120, cx = W / 2, cy = H / 2, P = {}, C = {};
+  g.cues.forEach((c, i) => { const a = 2 * Math.PI * i / Math.max(1, g.cues.length) - Math.PI / 2; C[c.name] = [cx + R1 * Math.cos(a), cy + R1 * Math.sin(a), a]; });
+  posts.forEach((p, k) => { const a = 2 * Math.PI * k / Math.max(1, n) - Math.PI / 2; P[p.id] = [cx + R2 * Math.cos(a), cy + R2 * Math.sin(a), a]; });
+  const hiPost = sel?.t === "post" ? g.posts[sel.i].id : null, hiCue = sel?.t === "cue" ? g.cues[sel.i].name : null;
+  const touches = (pid, cue) => (hiPost && pid === hiPost) || (hiCue && cue === hiCue);
+  let svg = `<svg width="100%" style="max-height:760px" viewBox="0 0 ${W} ${H}">`;
+  g.repeats.forEach(r => { const a = P[r.source], b = P[r.target]; if (!a || !b) return;
+    const on = hiPost && (r.source === hiPost || r.target === hiPost), dim = (hiPost || hiCue) && !on;
+    svg += `<path d="M ${a[0]} ${a[1]} Q ${cx + (a[0] + b[0] - 2 * cx) * 0.25} ${cy + (a[1] + b[1] - 2 * cy) * 0.25} ${b[0]} ${b[1]}" fill="none" stroke="#1f8a4c"
+      stroke-width="${on ? 1.8 : 0.7}" opacity="${dim ? 0.05 : on ? 0.9 : 0.25}"><title>repeat: ${esc((r.shared || []).join(", "))} · ${r.chronology}</title></path>`; });
+  posts.forEach(p => p.cues_shown.forEach(k => { const a = P[p.id], b = C[k]; const on = touches(p.id, k), dim = (hiPost || hiCue) && !on;
+    svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#2f6fde" stroke-width="${on ? 1.4 : 0.5}" opacity="${dim ? 0.04 : on ? 0.8 : 0.18}"/>`; }));
+  g.cues.forEach((c, i) => { if (c.defining) svg += `<line x1="${cx}" y1="${cy}" x2="${C[c.name][0]}" y2="${C[c.name][1]}" stroke="#1d1d1f" stroke-width="1.5" opacity="0.5"/>`; });
+  svg += `<circle cx="${cx}" cy="${cy}" r="30" fill="#1d1d1f"/><text x="${cx}" y="${cy + 46}" text-anchor="middle" style="font-weight:600">${esc(g.label)}</text>`;
+  g.cues.forEach((c, i) => { const [x, y, a] = C[c.name], r = 6 + 10 * Math.sqrt(c.posts / Math.max(1, n)), lx = x - (r + 5) * Math.cos(a), ly = y - (r + 5) * Math.sin(a);
+    svg += `<g style="cursor:pointer" onclick="pickNode('${id}','cue',${i})"><circle cx="${x}" cy="${y}" r="${r}" fill="${c.defining ? "#2f6fde" : "#9db8ea"}" stroke="${hiCue === c.name ? "#b3261e" : "#fff"}" stroke-width="2"/>
+      <text x="${lx}" y="${ly + 4}" text-anchor="${Math.cos(a) > 0.2 ? "end" : Math.cos(a) < -0.2 ? "start" : "middle"}" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${esc(c.name)} (${c.posts})</text><title>cue ${esc(c.name)}: on ${c.posts} posts${c.defining ? " · defines the topic" : ""}</title></g>`; });
+  posts.forEach(p => { const [x, y, a] = P[p.id], save = p.actions.includes("save");
+    svg += `<g style="cursor:pointer" onclick="pickNode('${id}','post',${p.i})"><circle cx="${x}" cy="${y}" r="${hiPost === p.id ? 7 : 4.5}" fill="${save ? "#b26b00" : "#8a8a8e"}"
+      stroke="${hiPost === p.id || pick.has(p.i) ? "#b3261e" : p.role === "core" ? "#1d1d1f" : "none"}" stroke-width="1.5"/>
+      <title>${esc(p.title || "(untitled)")} · ${esc(p.actions.join("/"))} · ${esc(p.day || "undated")}</title></g>`;
+    if (n <= 40) svg += `<text x="${x + 9 * Math.cos(a)}" y="${y + 9 * Math.sin(a) + 4}" text-anchor="${Math.cos(a) < 0 ? "end" : "start"}" style="font-size:10px">${esc((p.title || "(untitled)").slice(0, 32))}</text>`; });
+  svg += "</svg>";
+  const top = g.cues.slice().sort((a, b) => b.posts - a.posts).slice(0, 5);
+  const detail = !sel ? '<span class="mute">Click a dot in the graph to inspect it.</span>' : sel.t === "post" ? (() => { const p = g.posts[sel.i];
+      return `<b>${esc(p.title || "(untitled)")}</b> <span class="mute">${esc(p.actions.join(" + "))} · ${esc(p.day || "undated")} · ${p.role} member</span>
+        ${p.link ? ` <a href="${esc(p.link)}" target="_blank" rel="noopener">open post</a>` : ""}
+        <div class="mute">cues: ${esc(p.cues.join(", ") || "none")} · repeat links: ${g.repeats.filter(r => r.source === p.id || r.target === p.id).length}</div>
+        <button class="ghost" style="color:var(--bad)" onclick="stripNode('${id}','post',${sel.i})">Remove this post from the topic</button>`; })()
+    : (() => { const c = g.cues[sel.i];
+      return `<b>cue: ${esc(c.name)}</b> <span class="mute">on ${c.posts} of ${n} posts${c.defining ? " · one of the cues that define this topic" : ""}</span>
+        <div><button class="ghost" style="color:var(--bad)" onclick="stripNode('${id}','cue',${sel.i})">Remove this cue from the topic</button>
+        <span class="mute">${c.defining ? "Posts that are here only because of this cue leave with it." : "Hides it here; no posts are removed."}</span></div>`; })();
+  el.innerHTML = `<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
+    <div><b>Why this is a topic:</b> you ${g.posts.some(p => p.actions.includes("save")) ? "liked or saved" : "liked"} <b>${g.n_posts}</b> posts on it over
+      <b>${g.days ?? "?"}</b> days (${esc(g.first_day || "undated")} → ${esc(g.latest_day || "undated")}). They share
+      ${top.map(c => `<b>${esc(c.name)}</b> (${c.posts})`).join(", ")}, with <b>${g.total_repeats}</b> repeat links between posts
+      ${g.grp ? `· map group “${esc(g.grp)}”` : ""}.</div>
+    <div class="mute">Centre: the topic. Inner ring: cues (dark blue = defining). Outer ring: your posts (orange = saved, grey = liked, outlined = core).
+      Blue lines: post has cue. Green curves: repeat links${g.repeats.length < g.total_repeats ? ` (strongest ${g.repeats.length} shown)` : ""}.${g.truncated ? ` Showing the latest ${n} of ${g.n_posts} posts.` : ""}</div>
+    ${svg}
+    <div class="card" style="background:#fafaf8">${detail}</div>
+    <div><b>Cues</b> <span class="mute">× removes a cue from this topic</span><div>${g.cues.map((c, i) => `<span class="tag" style="${c.defining ? "background:#eef2fb" : ""}">
+      <a href="#" onclick="pickNode('${id}','cue',${i});return false">${esc(c.name)}</a> ${c.posts}
+      <a href="#" title="Remove from topic" style="color:var(--bad);text-decoration:none" onclick="stripNode('${id}','cue',${i});return false">×</a></span>`).join(" ")}</div></div>
+    <div class="row" style="margin-top:8px"><b>Posts (${n})</b><span style="flex:1"></span>
+      ${pick.size ? `<button class="ghost" style="color:var(--bad)" onclick="stripPicked('${id}')">Remove ${pick.size} selected</button>` : '<span class="mute">tick posts to remove several</span>'}</div>
+    <div style="max-height:340px;overflow:auto"><table><tr><th></th><th>when</th><th>you</th><th>post</th><th>cues</th><th></th></tr>
+      ${posts.map(p => `<tr style="${hiPost === p.id ? "background:#fff4e5" : ""}"><td><input type="checkbox" ${pick.has(p.i) ? "checked" : ""} onchange="togglePick('${id}',${p.i})"></td>
+        <td class="mute">${esc(p.day || "undated")}</td><td>${esc(p.actions.join("/"))}</td>
+        <td><a href="#" onclick="pickNode('${id}','post',${p.i});return false">${esc((p.title || "(untitled)").slice(0, 90))}</a>${p.link ? ` <a href="${esc(p.link)}" target="_blank" rel="noopener" class="mute">↗</a>` : ""}</td>
+        <td class="mute">${esc(p.cues_shown.join(", "))}</td>
+        <td><button class="ghost" style="padding:2px 8px;color:var(--bad)" onclick="stripNode('${id}','post',${p.i})">Remove</button></td></tr>`).join("")}</table></div>
+    ${g.nearby.length ? `<div style="margin-top:8px"><b>Nearby topics</b> <span class="mute">(SIMILAR_TO in the interest map)</span> ${g.nearby.map(o =>
+      `<a href="#" class="tag" onclick="openNearby('${o.id}');return false" title="shared: ${esc((o.shared || []).join(", "))}">${esc(o.label)} · ${o.score}</a>`).join(" ")}</div>` : ""}
+    ${g.strips.length ? `<div style="margin-top:8px"><b>You removed</b> ${g.strips.map(x => `<span class="tag">${x.kind}: ${esc(x.kind === "post" ? (x.title || x.value).slice(0, 50) : x.value)}
+      ${x.kind === "cue" && (x.dropped || []).length ? `(+${x.dropped.length} posts)` : ""} <a href="#" onclick="undoStrip('${id}','${x.id}');return false">undo</a></span>`).join(" ")}
+      <div class="mute">Removals stay in place when the graph is rebuilt.</div></div>` : ""}</div>`;
 }
-async function vote(w) {
-  await fetch("/api/ab", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({left: _ab.left.id, right: _ab.right.id, winner: w})}); load();
+function pickNode(id, t, i) { const s = SEL[id]; SEL[id] = s && s.t === t && s.i === i ? null : {t, i}; drawTopic(id); }
+function togglePick(id, i) { const p = PICK[id] ||= new Set(); p.has(i) ? p.delete(i) : p.add(i); drawTopic(id); }
+async function stripNode(id, kind, i) {
+  const g = TG[id], value = kind === "post" ? g.posts[i].id : g.cues[i].name;
+  const what = kind === "post" ? `“${(g.posts[i].title || "this post").slice(0, 60)}”` : `the cue “${value}”`;
+  if (!confirm(`Remove ${what} from ${g.label}? You can undo it.`)) return;
+  const j = await post(`/api/interests/${encodeURIComponent(id)}/strip`, {kind, value});
+  if (j.strip) { SEL[id] = null; delete TG[id]; load(); }
+}
+async function stripPicked(id) {
+  const g = TG[id], picks = [...(PICK[id] || [])];
+  if (!confirm(`Remove ${picks.length} posts from ${g.label}? You can undo each one.`)) return;
+  for (const i of picks) await post(`/api/interests/${encodeURIComponent(id)}/strip`, {kind: "post", value: g.posts[i].id});
+  SEL[id] = null; delete TG[id]; load();
+}
+async function undoStrip(id, sid) { await post(`/api/strips/${sid}/undo`); delete TG[id]; load(); }
+function openNearby(oid) { location.hash = topicHref(oid); }
+async function keepGoal(id) { await post(`/api/goals/${id}/keep`, {priority: +$(`pr-${id}`).value}); load(); }
+async function keepTopic(id) { await post(`/api/interests/${encodeURIComponent(id)}/keep`, {priority: +$(`st-${id}`).value}); load(); }
+async function setPriority(id, v) { await post(`/api/goals/${id}/priority`, {priority: +v}); load(); }
+async function dismissGoal(id, kept) { if (kept && !confirm("Decline this kept goal? Its research stops.")) return; await post(`/api/goals/${id}/dismiss`); load(); }
+async function dismissAll(n) { if (confirm(`Decline all ${n} suggestions? They will not be offered again.`)) { await post("/api/goals-dismiss-all"); load(); } }
+async function archiveTopic(id) { const reason = prompt("Archive this topic? Optional reason:", "outdated"); if (reason === null) return; await post(`/api/interests/${encodeURIComponent(id)}/archive`, {reason}); load(); }
+async function restoreTopic(id) { await post(`/api/interests/${encodeURIComponent(id)}/restore`); load(); }
+async function askTopic(id) { const v = $(`ask-${id}`).value.trim(); if (!v) return; await post("/api/questions", {ref: id, text: v}); load(); }
+async function addGoal() {
+  const j = await post("/api/goals", {topics: $("ng-topics").value, title: $("ng-title").value, questions: $("ng-questions").value});
+  if (j.goal) { await post(`/api/goals/${j.goal}/priority`, {priority: +$("ng-priority").value});
+    alert(`Goal added: ${j.evidence} of your posts linked, ${j.questions.length} questions created.`); load(); }
+}
+let mapFocus = null;
+async function renderMap(rebuild) {
+  if (rebuild) { $("map").innerHTML = '<div class="card mute">Rebuilding the k-means map…</div>'; await post("/api/map/rebuild"); MAP = null; }
+  if (!MAP) MAP = await (await fetch("/api/map")).json();
+  const groups = MAP.groups, nb = {}, label = {}, groupOf = {};
+  groups.forEach((g, gi) => g.interests.forEach(i => { label[i.id] = i.label; groupOf[i.id] = gi; }));
+  MAP.similar.forEach(e => { (nb[e.source] ||= []).push([e.target, e.score, e.shared]); (nb[e.target] ||= []).push([e.source, e.score, e.shared]); });
+  // Layout: groups on a ring, their interests on a small ring around each group centre.
+  // Each group gets an arc of the ring proportional to its own diameter, so groups never overlap.
+  const rad = groups.map(g => 22 + 6 * Math.sqrt(g.size)), span = rad.map(r => 2 * r + 34), total = span.reduce((a, b) => a + b, 0);
+  const R = Math.max(220, total / (2 * Math.PI)), W = 2 * R + 2 * Math.max(...rad, 0) + 120, H = W, cx = W / 2, cy = H / 2, pos = {};
+  const pal = ["#2f6fde","#1f8a4c","#b26b00","#b3261e","#7b3fb6","#0e8a8a","#c2477a","#5a6b1f","#3b4fa8","#8a5a2b"];
+  let svg = `<svg width="100%" style="max-height:900px" viewBox="0 0 ${W} ${H}">`, acc = 0;
+  groups.forEach((g, gi) => {
+    const a = 2 * Math.PI * (acc + span[gi] / 2) / total, r = rad[gi]; acc += span[gi];
+    const gx = cx + R * Math.cos(a), gy = cy + R * Math.sin(a);
+    g.interests.forEach((i, k) => { const b = 2 * Math.PI * k / g.interests.length; pos[i.id] = [gx + r * Math.cos(b), gy + r * Math.sin(b)]; });
+    g._c = [gx, gy, r];
+  });
+  const hot = new Set(mapFocus ? [mapFocus, ...(nb[mapFocus] || []).map(x => x[0])] : []);
+  MAP.similar.forEach(e => { const p = pos[e.source], q = pos[e.target]; if (!p || !q) return;
+    const on = mapFocus && (e.source === mapFocus || e.target === mapFocus);
+    svg += `<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${on ? "#1d1d1f" : "#c9c9c4"}" stroke-width="${on ? 2 : 0.8}" opacity="${mapFocus && !on ? 0.25 : 0.9}"><title>${esc(label[e.source])} ↔ ${esc(label[e.target])}: ${e.score} · ${esc((e.shared||[]).join(", "))}</title></line>`; });
+  groups.forEach((g, gi) => { const [gx, gy, r] = g._c;
+    svg += `<circle cx="${gx}" cy="${gy}" r="${r + 8}" fill="${pal[gi % pal.length]}" opacity="0.07"/><text x="${gx}" y="${gy + 4}" text-anchor="middle" style="font-weight:600">${esc(g.label.split(" · ")[0])}</text>`;
+    g.interests.forEach(i => { const [x, y] = pos[i.id], kept = i.goals.some(x => x.status === "confirmed");
+      svg += `<circle cx="${x}" cy="${y}" r="${kept ? 7 : 5}" fill="${pal[gi % pal.length]}" stroke="${kept ? "#1d1d1f" : "none"}" stroke-width="2" opacity="${mapFocus && !hot.has(i.id) ? 0.3 : 1}" style="cursor:pointer" onclick="mapFocus=${mapFocus === i.id ? "null" : `'${i.id}'`};renderMap()"><title>${esc(i.label)}${kept ? " (kept goal)" : ""}</title></circle>`; }); });
+  svg += "</svg>";
+  const focusCard = mapFocus ? `<div class="card" style="background:#fafaf8"><b>${esc(label[mapFocus])}</b> <a href="${topicHref(mapFocus)}">open its network graph →</a> <span class="mute">in group “${esc(groups[groupOf[mapFocus]].label)}”</span>
+    <div class="mute">Nearest interests (SIMILAR_TO), click to walk on:</div>
+    ${(nb[mapFocus] || []).sort((a, b) => b[1] - a[1]).map(([id, s, sh]) => `<div><a href="#" onclick="mapFocus='${id}';renderMap();return false">${esc(label[id])}</a> <span class="mute">score ${s} · shared ${esc((sh||[]).join(", "))}${groupOf[id] !== groupOf[mapFocus] ? " · other group" : ""}</span></div>`).join("") || '<div class="mute">no close neighbours</div>'}</div>` : "";
+  $("map").innerHTML = `<div class="card"><div class="row"><div style="flex:1"><b>Interest map</b> <span class="mute">${groups.length} k-means groups (k=${groups[0]?.k}, silhouette ${groups[0]?.silhouette}) · ${MAP.similar.length} similarity links</span>
+    <div class="mute">Each dot is an interest, coloured by its k-means group; outlined dots are kept goals. Lines link each interest to its most similar ones (shared and co-occurring cues). Click a dot to traverse from it. The same graph is in Neo4j after push (see neo4j/interest_map.cypher).</div></div>
+    <button class="ghost" onclick="mapFocus=null;renderMap(true)">Rebuild map</button></div>${focusCard}${svg}
+    <details><summary><b>Groups</b> <span class="mute">(${groups.length}; ★ = kept goal; click to focus)</span></summary>
+    ${groups.map((g, gi) => `<div style="margin-top:6px"><b style="color:${pal[gi % pal.length]}">${esc(g.label)}</b> <span class="mute">${g.size} interests</span>
+      <div>${g.interests.map(i => `<a href="#" class="tag" onclick="mapFocus='${i.id}';renderMap();$('map').scrollIntoView();return false">${esc(i.label)}${i.goals.some(x => x.status === "confirmed") ? " ★" : ""}</a>`).join(" ")}</div></div>`).join("")}</details></div>`;
+}
+// ---- Results: what you kept, researched and turned into a guide
+let RCUR = null, RDATA = null, RSEL = null, RFIG = null, RPOLL = null, RSIG = "";
+const KINDNAME = {approach: "How it's done", similar: "Similar approaches", precedent: "Who has done it", identify: "Key ideas",
+  deepen: "Go deeper", combine: "Overlap", reproduce: "Reproduce", implement: "Implement", limits: "Limits", unknown: "Your question"};
+async function renderResults() {
+  const list = await (await fetch("/api/results")).json();
+  $("results").innerHTML = `<div class="card"><b>Results</b>
+    <div class="mute">Every topic you kept in Topics & goals, with what its research found. Open one to see its guide: the steps, who has done it and similar approaches, each backed by a cited source.</div></div>
+    ${list.length ? `<div class="rgrid">${list.map(t => `<a class="card rcard" href="#/results/${encodeURIComponent(t.id)}">
+      <div class="row"><b style="flex:1">${esc(t.label)}</b><span class="mute">priority ${t.priority}</span></div>
+      <div class="mute">${esc(t.goal || "")}</div>
+      <div class="bar" title="${t.answered} of ${t.kept} kept tasks answered"><i style="width:${t.kept ? 100 * t.answered / t.kept : 0}%"></i></div>
+      <div class="mute">${t.answered}/${t.kept} tasks answered · ${t.verified} verified findings · ${t.job?.state === "running" ? "researching now…" : t.plan_at ? "guide ready" : t.verified ? "guide not built yet" : "not researched yet"}</div>
+    </a>`).join("")}</div>` : '<div class="card mute">Nothing kept yet. Keep a task in Topics & goals and it appears here.</div>'}`;
+}
+function claimNo(d) { const m = {}; d.claims.forEach((c, i) => m[c.id] = i + 1); return m; }
+function stepsOf(d) {
+  // The staircase: the guide's steps, then one dashed step per kept task still waiting for an answer.
+  const answered = new Set(d.claims.filter(c => c.status === "verified").map(c => c.task));
+  const open = d.tasks.filter(t => !answered.has(t.id));
+  const done = d.plan ? d.plan.steps.map(s => ({kind: "step", ...s}))
+    : d.tasks.filter(t => answered.has(t.id)).map(t => ({kind: "task", task: t, title: KINDNAME[t.kind] || t.kind, detail: t.text}));
+  return done.concat(open.map(t => ({kind: "task", task: t, pending: true, title: KINDNAME[t.kind] || t.kind, detail: t.text})));
+}
+async function renderResultPage(id, quiet) {
+  RCUR = id;
+  if (!quiet) $("results").innerHTML = '<div class="card mute">Loading results…</div>';
+  const r = await fetch(`/api/results/${encodeURIComponent(id)}`);
+  if (!r.ok) { $("results").innerHTML = `<div class="card">${esc((await r.json().catch(() => ({}))).detail || "failed")}</div>`; return; }
+  const d = await r.json(); if (RCUR !== id) return;
+  const sig = JSON.stringify([d.claims.length, d.plan?.at, d.tasks.map(t => t.status), d.job?.done, d.job?.state, d.job?.current]);
+  const running = d.job?.state === "running";
+  clearTimeout(RPOLL); if (running) RPOLL = setTimeout(() => RCUR === id && renderResultPage(id, true), 4000);
+  if (quiet && sig === RSIG) { if (RVIEW !== "guide" && $("convo")) renderConvo(id, true); return; }
+  RSIG = sig; RDATA = d;
+  const steps = stepsOf(d), num = claimNo(d), byTask = {};
+  d.claims.forEach(c => (byTask[c.task] ||= []).push(c));
+  if (RSEL == null || RSEL >= steps.length) RSEL = null;
+  const cite = (ids) => (ids || []).map(c => `<a href="#src-${num[c]}" class="cite" onclick="flash(${num[c]})">${num[c] ?? "?"}</a>`).join("");
+  const waiting = d.tasks.filter(t => !(byTask[t.id] || []).some(c => c.status === "verified")).length;
+  const prog = running ? `<div class="bar"><i style="width:${d.job.total ? 100 * d.job.done / d.job.total : 100}%"></i></div>
+      <div class="mute">Researching ${d.job.done + 1 > d.job.total ? "" : `${d.job.done + 1} of ${d.job.total}`}: ${esc(d.job.current || "")}. Results appear here as each one lands; about two minutes each.</div>` : "";
+  const errs = (d.job?.errors || []).map(e => `<div class="mute" style="color:var(--bad)">${esc(e.error)}</div>`).join("");
+  $("results").innerHTML = `
+  <div class="card row"><a href="#/results">← Results</a><a href="${topicHref(id)}">← Topic and its activity graph</a><span style="flex:1"></span>
+    ${waiting && !running ? `<button class="act" onclick="researchTopic('${id}', ${waiting})">Research ${waiting} waiting task${waiting > 1 ? "s" : ""}</button>` : ""}
+    ${d.claims.some(c => c.status === "verified") && !running ? `<button class="ghost" onclick="rebuildPlan('${id}')">${d.plan ? "Rebuild guide" : "Build guide"}</button>` : ""}</div>
+  <div class="card"><h2 style="margin:0">${esc(d.label)}</h2>
+    <div class="mute">${esc(d.goal || "")} · priority ${d.priority} · ${d.tasks.length} kept tasks, ${d.tasks.length - waiting} answered · ${d.claims.filter(c => c.status === "verified").length} verified findings</div>
+    ${d.plan?.summary ? `<div style="margin-top:6px">${esc(d.plan.summary)}</div>` : ""}${prog}${errs}</div>
+  <div class="card"><b>Your direction</b> <span class="mute">steers the next research and the guide</span>
+    <div style="margin-top:4px">${(d.directions || []).map(x => `<span class="tag dir">${esc(x.text)} <a href="#" title="Drop this direction" onclick="dropDirection('${x.id}');return false">×</a></span>`).join(" ") || '<span class="mute">none yet: write one in the conversation box below</span>'}</div>
+    ${d.claims.some(c => c.off_topic) ? `<div class="mute">${new Set(d.claims.filter(c => c.off_topic).map(c => c.url)).size} source(s) marked off-topic are left out of the guide.</div>` : ""}</div>
+  <div class="row seg"><button class="${RVIEW === "chat" ? "on" : ""}" onclick="setView('chat')">Conversation: sources and how I read them</button>
+    <button class="${RVIEW === "guide" ? "on" : ""}" onclick="setView('guide')">Guide</button></div>
+  ${RVIEW !== "guide" ? '<div id="convo"><div class="card mute">Loading the conversation…</div></div>' : `<div class="card hero"><div><div id="stairs"></div><div class="row mute"><span id="sread">rest</span><span style="flex:1"></span><span>solid = answered · dotted = waiting</span></div></div>
+    <div id="sdetail"></div></div>
+  ${d.plan ? `<div class="card"><b>The guide</b> <span class="mute">${d.plan.method === "gemini" ? `written by ${esc(d.plan.model)} from the verified findings only` : "arranged from the verified findings"} · ${esc((d.plan.at || "").slice(0, 10))}</span>
+    ${d.plan.note ? `<div class="mute">${esc(d.plan.note)}</div>` : ""}
+    <ol class="steps">${d.plan.steps.map((s, i) => `<li class="${RSEL === i ? "on" : ""}" onclick="pickStep(${i})"><b>${esc(s.title)}</b> ${cite(s.cites)}<div>${esc(s.detail)}</div></li>`).join("")}</ol></div>
+    ${d.plan.precedents.length ? `<div class="card"><b>Who has done it</b><div class="rgrid">${d.plan.precedents.map(p => `<div class="card" style="margin:0"><b>${esc(p.name)}</b> ${cite(p.cites)}<div class="mute">${esc(p.note)}</div></div>`).join("")}</div></div>` : ""}
+    ${d.plan.similar.length ? `<div class="card"><b>Similar approaches</b><table>${d.plan.similar.map(p => `<tr><td style="width:30%"><b>${esc(p.name)}</b></td><td>${esc(p.note)} ${cite(p.cites)}</td></tr>`).join("")}</table></div>` : ""}`
+  : d.claims.length ? `<div class="card mute">The findings below are in; build the guide to turn them into steps.</div>` : ""}
+  <div class="card"><b>Findings by task</b> <span class="mute">every finding quotes its source; “pending review” means the quote did not fully match and it is kept out of the guide</span>
+    ${d.tasks.map(t => `<div style="margin-top:8px"><span class="tag">${esc(KINDNAME[t.kind] || t.kind)}</span> ${esc(t.text)}
+      ${(byTask[t.id] || []).map(c => `<div class="finding"><span class="s-${c.status}">${c.status === "verified" ? "verified" : "pending review"}</span> ${esc(c.text)} <a href="#src-${num[c.id]}" class="cite" onclick="flash(${num[c.id]})">${num[c.id]}</a></div>`).join("")
+        || `<div class="finding mute">${running && d.job.current === t.text ? "researching now…" : "not researched yet"}</div>`}</div>`).join("")}</div>
+  <div class="card"><b>Sources</b>${d.claims.map((c, i) => `<div class="src" id="src-${i + 1}"><b>${i + 1}</b> <a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source || c.url)}</a>
+      <span class="mute">${esc(c.locator || "")} · ${esc(c.label || "")} · checked ${esc((c.at || "").slice(0, 10))}${c.backend === "replay" ? " · replay fixture" : ""}</span>
+      <div class="mute">“${esc(c.excerpt || "")}”</div></div>`).join("") || '<div class="mute">none yet</div>'}</div>
+`}`;
+  if (RVIEW !== "guide") { RFIG?.destroy(); RFIG = null; renderConvo(id, quiet); return; }
+  RFIG?.destroy(); RFIG = stairs($("stairs"), steps, (i) => pickStep(i), (txt) => { const r = $("sread"); if (r) r.textContent = txt; });
+  RFIG.choose(RSEL); stepDetail();
+}
+function flash(n) { const el = $(`src-${n}`); if (!el) return; el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+function pickStep(i) { RSEL = RSEL === i ? null : i; RFIG?.choose(RSEL); stepDetail();
+  document.querySelectorAll("ol.steps li").forEach((li, k) => li.classList.toggle("on", k === RSEL)); }
+function stepDetail() {
+  const d = RDATA, el = $("sdetail"); if (!d || !el) return;
+  const steps = stepsOf(d), num = claimNo(d), byId = {}; d.claims.forEach(c => byId[c.id] = c);
+  if (RSEL == null) {
+    el.innerHTML = `<div class="mute">The staircase is your guide: each block is one step, climbing from the first thing to do (front) to the last (back). Dotted blocks are kept tasks still waiting for research.</div>
+      <div style="margin-top:8px">Point at a block to see it, click to pin it.</div>`; return;
+  }
+  const s = steps[RSEL];
+  const cites = s.kind === "step" ? s.cites.map(c => byId[c]).filter(Boolean) : (d.claims.filter(c => c.task === s.task.id && c.status === "verified"));
+  el.innerHTML = `<div class="mute">step ${RSEL + 1} of ${steps.length}${s.pending ? " · waiting for research" : ""}</div>
+    <h3 style="margin:2px 0 6px">${esc(s.title)}</h3><div>${esc(s.detail)}</div>
+    ${cites.map(c => `<div class="finding"><a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.source || c.url)}</a> <a href="#src-${num[c.id]}" class="cite" onclick="flash(${num[c.id]})">${num[c.id]}</a>
+      <div class="mute">“${esc(c.excerpt || "")}”</div></div>`).join("")}
+    ${s.pending ? `<div class="mute" style="margin-top:8px">${d.job?.state === "running" && d.job.current === s.task.text ? "Researching now…" : "Press “Research waiting tasks” to find cited answers for it."}</div>` : ""}`;
+}
+async function researchTopic(id, n) {
+  const d = RDATA, todo = d.tasks.filter(t => !d.claims.some(c => c.task === t.id && c.status === "verified"));
+  if (!confirm(`Send ${n} question${n > 1 ? "s" : ""} to ${S.mode === "demo" ? "the replay fixture" : "Gemini (Google Search)"}? Only the question text leaves this computer:\n\n` + todo.map(t => "• " + t.text).join("\n"))) return;
+  const j = await post(`/api/results/${encodeURIComponent(id)}/research`, {}); if (j.state) renderResultPage(id, true);
+}
+async function rebuildPlan(id) {
+  $("sdetail").innerHTML = '<div class="mute">Writing the guide from the verified findings…</div>';
+  const j = await post(`/api/results/${encodeURIComponent(id)}/plan`); if (j.id) { RSEL = null; RSIG = ""; renderResultPage(id, true); }
+}
+
+// ---- Review: the topic's research as a conversation, with your direction and questions
+let RVIEW = "chat", CONVO = null, CSIG = "";
+const LABELS = {Observed: "said directly in the source", Derived: "a plain restatement of the quote",
+  Inferred: "my interpretation, beyond the quote", Unknown: "the source does not answer this"};
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u || ""; } };
+function setView(v) { RVIEW = v; RSIG = ""; renderResultPage(RCUR, true); }
+async function renderConvo(id, quiet) {
+  const r = await fetch(`/api/results/${encodeURIComponent(id)}/conversation`); if (!r.ok || RCUR !== id) return;
+  const c = await r.json(), sig = JSON.stringify(c);
+  if (quiet && sig === CSIG) return;
+  CSIG = sig; CONVO = c;
+  const el = $("convo"); if (!el) return;
+  const me = (html, at) => `<div class="msg me"><div class="bub">${html}</div><div class="when">${esc((at || "").slice(0, 16).replace("T", " "))}</div></div>`;
+  const ai = (html, at) => `<div class="msg ai"><div class="who">agent</div><div class="bub">${html}</div>${at ? `<div class="when">${esc((at || "").slice(0, 16).replace("T", " "))}</div>` : ""}</div>`;
+  const srcCard = (s) => `<div class="srcc ${s.off_topic ? "off" : ""}">
+      <div class="row"><b style="flex:1"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || host(s.url))}</a></b>
+        <span class="mute">${esc(host(s.url))}</span>
+        <button class="ghost sm" onclick="markSource('${esc(s.url)}', ${!s.off_topic})" title="${s.off_topic ? "Use this source again" : "Leave this source out of the guide and never read it again for this topic"}">${s.off_topic ? "Back on topic" : "Off-topic"}</button></div>
+      ${s.off_topic ? '<div class="mute">You marked this off-topic: it is left out of the guide and not read again here.</div>' : ""}
+      ${s.passages.length ? `<details><summary class="mute">What I read: ${s.passages.length} passage${s.passages.length > 1 ? "s" : ""}</summary>
+        ${s.passages.map(p => `<div class="passage"><span class="mute">${esc(p.locator)}</span> ${esc(p.text)}</div>`).join("")}</details>` : ""}
+      ${s.took.map(t => `<div class="took"><div><span class="s-${t.status}">${t.status === "verified" ? "✓ verified" : "pending review"}</span> ${esc(t.text)}</div>
+        <div class="quote">“${esc(t.excerpt || "")}”</div>
+        <div class="mute">${esc(t.locator || "")} · <b>${esc(t.label)}</b>: ${esc(LABELS[t.label] || "")}${t.limitations ? ` · limits: ${esc(t.limitations)}` : ""}${t.status !== "verified" && (t.checks || []).length ? ` · ${esc(t.checks.join("; "))}` : ""}</div></div>`).join("")}
+      ${s.dropped.map(t => `<div class="took dropped"><div><span class="s-rejected">dropped</span> ${esc(t.claim)}</div>
+        ${t.evidence ? `<div class="quote">“${esc(t.evidence)}”</div>` : ""}<div class="mute">why: ${esc((t.reasons || []).join("; "))}</div></div>`).join("")}
+    </div>`;
+  const items = c.events.map(e => {
+    if (e.type === "direction") return me(`<span class="tag">direction</span> ${e.active ? "" : "<s>"}${esc(e.text)}${e.active ? "" : "</s>"}`, e.at)
+      + ai(e.active ? "Noted. The next searches, what I read, and the guide will follow this." : `You dropped this direction${e.dropped_at ? " on " + esc(e.dropped_at.slice(0, 10)) : ""}.`);
+    if (e.type === "chat") return e.role === "user" ? me(esc(e.text), e.at)
+      : ai(`${esc(e.text)}${(e.cites || []).length ? `<div class="cites">${e.cites.map(x => `<details class="cref"><summary>${esc(x.ref)} · ${esc(host(x.url))}</summary>
+            <div class="mute">${esc(x.kind)} from <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.source || x.url)}</a> ${esc(x.locator || "")}</div><div class="quote">${esc(x.text)}</div></details>`).join("")}</div>` : ""}
+          ${e.suggest ? `<div class="row" style="margin-top:6px"><span class="mute">Not in the sources yet. Research it?</span>
+            <button class="ghost sm" onclick="addTask(${esc(JSON.stringify(e.suggest))})">Add “${esc(e.suggest.slice(0, 70))}” as a task</button></div>` : ""}
+          ${e.model ? `<div class="mute">${esc(e.model)}, from this topic's saved sources only</div>` : ""}`, e.at);
+    // a research run
+    const open = e.status === "failed";
+    return me(`<span class="tag">${esc(KINDNAME[e.kind] || e.kind || "task")}</span> ${esc(e.task_text)}${(e.directions || []).length ? `<div class="mute">with your direction: ${esc(e.directions.join("; "))}</div>` : ""}`, e.at)
+      + ai(open ? `I could not research this: <span style="color:var(--bad)">${esc(e.error || "failed")}</span>`
+        : `I searched ${e.queries.length ? `for ${e.queries.map(q => `“${esc(q.replace(/^["“]+|["”]+$/g, ""))}”`).join(", ")}` : "the web"} and found ${e.found.length || e.sources.length} source${(e.found.length || e.sources.length) === 1 ? "" : "s"}${e.found.length ? `: ${e.found.map(f => `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.title || host(f.url))}</a>`).join(", ")}` : ""}.
+          ${e.sources.length ? `Here is what I took from ${e.sources.length === 1 ? "it" : "each one I could read"}:` : ""}
+          ${e.saved_reading ? "" : '<div class="mute">This run is from before reading was saved, so only the quotes I kept are shown.</div>'}
+          ${e.sources.map(srcCard).join("")}
+          ${(e.unsourced || []).map(t => `<div class="took dropped"><span class="s-rejected">${t.status === "open_question" ? "open" : "dropped"}</span> ${esc(t.claim)}<div class="mute">${esc((t.reasons || []).join("; "))}</div></div>`).join("")}
+          <div class="mute">${e.backend === "live" ? "live" : "replay fixture"} · ${esc(e.model || "")}</div>`);
+  }).join("");
+  el.innerHTML = `<div class="thread">${items || ai("Nothing researched yet. Keep a task in Topics & goals and press Research, or ask me something below.")}</div>
+    <div class="composer card"><textarea id="cin" rows="2" placeholder="Ask about this topic, or tell me where to take it (e.g. “focus on lighting for music videos, not the Gaffer software”)"></textarea>
+      <div class="row"><button class="act" onclick="askTopicQ()">Ask</button><button class="ghost" onclick="setDirection()">Set as direction</button>
+        <span id="cstat" class="mute">Answers come only from this topic's saved sources. A direction steers the next research and the guide.</span></div></div>`;
+  if (!quiet) el.querySelector(".thread").lastElementChild?.scrollIntoView({block: "nearest"});
+}
+async function askTopicQ() {
+  const v = $("cin").value.trim(); if (!v) return;
+  $("cstat").textContent = "Reading the saved sources…";
+  const j = await post(`/api/results/${encodeURIComponent(RCUR)}/ask`, {text: v});
+  if (j.answer) { CSIG = ""; await renderConvo(RCUR); $("convo").querySelector(".thread").lastElementChild?.scrollIntoView({behavior: "smooth", block: "nearest"}); }
+  else $("cstat").textContent = "Could not answer.";
+}
+async function setDirection(text) {
+  const v = text || $("cin").value.trim(); if (!v) return;
+  const j = await post(`/api/results/${encodeURIComponent(RCUR)}/direction`, {text: v});
+  if (j.id) { RSIG = ""; CSIG = ""; renderResultPage(RCUR, true); }
+}
+async function dropDirection(did) { await post(`/api/results/${encodeURIComponent(RCUR)}/direction`, {drop: did}); RSIG = ""; CSIG = ""; renderResultPage(RCUR, true); }
+async function markSource(url, off) { await post(`/api/results/${encodeURIComponent(RCUR)}/source`, {url, off_topic: off}); RSIG = ""; CSIG = ""; renderResultPage(RCUR, true); }
+async function addTask(text) {
+  const j = await post("/api/questions", {ref: RCUR, text});
+  if (j.question) { RSIG = ""; CSIG = ""; renderResultPage(RCUR, true); alert("Added as a kept task. Press “Research waiting tasks” to find sources for it."); }
+}
+
+// ---- Chat: blend your interests, run a task through them, see which of your posts shaped each part
+let CAT = null, LENS = null, LSEL = {clusters: new Set(), cues: new Set(), lenses: new Set()}, CHATBUSY = false, CVIEW = "visual", CT = null, PVIEW = null;
+const myKey = () => localStorage.getItem("sb_gemini_key") || "";
+const when = (at) => esc((at || "").slice(0, 16).replace("T", " "));
+function allTags() {
+  const m = {};
+  CAT.topics.forEach(tp => tp.tags.forEach(g => { (m[g.id] ||= {id: g.id, name: g.name, n: 0}).n += g.n; }));
+  return Object.values(m).sort((a, b) => b.n - a.n);
+}
+async function renderChat(lensId) {
+  await ensureCat();
+  if (lensId) LENS = lensId;
+  if (!LENS) { await pickLens(); return; }
+  const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}`);
+  if (!r.ok) { LENS = null; LSEL = {clusters: new Set(), cues: new Set(), lenses: new Set()}; return renderChat(); }
+  const t = CT = await r.json();
+  if (!LSEL.lenses.size) { LSEL.clusters = new Set(t.clusters); LSEL.cues = new Set(t.cues); }
+  const tagName = Object.fromEntries(allTags().map(g => [g.id, g.name]));
+  const ings = [...t.clusters.map(id => ({id, kind: "clusters", name: (CATBY[id]?.tags || []).slice(0, 2).map(g => g.name).join(" · ") || "topic", topic: true})),
+                ...t.cues.map(id => ({id, kind: "cues", name: tagName[id] || "tag"}))];
+  const tray = `<div class="card lenspick">
+      <b>Your blend</b> <span class="mute">mix any interests, then give it a task</span>
+      <div class="tray">${ings.map(i => `<span class="ing">${i.topic ? "◎ " : "# "}${esc(i.name)} <a href="#" title="Take out of the blend" onclick="toggleSel('${i.kind}','${i.id}');return false">×</a></span>`).join("")
+        || '<span class="mute">Everything you saved and liked. Add interests to blend them.</span>'}</div>
+      <input id="tagq" placeholder="Add an interest: ikat, spirituality, nft…" value="${esc(TAGQ)}" oninput="TAGQ=this.value;renderPicker()" autocomplete="off" style="width:100%;margin:6px 0 2px">
+      <div id="tagsug"></div>
+      <div class="row" style="margin-top:6px">${ings.length ? `<button class="ghost sm" onclick="lensAll()">Clear</button>` : ""}
+        ${ings.length >= 1 && !t.saved && t.id !== "all" ? `<input id="lname" placeholder="Name this blend" style="flex:1;min-width:0"><button class="ghost sm" onclick="saveLens()">Save</button>` : ""}</div>
+      ${CAT.lenses.length ? `<div class="mute" style="margin-top:10px">Saved blends: tick several to combine</div>
+        ${CAT.lenses.map(l => `<label class="lrow"><input type="checkbox" ${LSEL.lenses.has(l.id) ? "checked" : ""} onchange="toggleSel('lenses','${l.id}')">
+          <span style="flex:1">${esc(l.name)}</span><a href="#" title="Forget this saved blend" onclick="forgetLens('${l.id}');return false">×</a></label>`).join("")}` : ""}
+      <details style="margin-top:10px"><summary class="mute">Browse your topics</summary><div id="ltopics">${topicList()}</div></details>
+      <details style="margin-top:10px"><summary class="mute">Your own Gemini key ${myKey() ? "(in use)" : ""}</summary>
+        <div class="mute">Kept in this browser only and sent with each message; the server uses it for that message and never stores it.</div>
+        <input id="mykey" type="password" placeholder="AIza…" value="${esc(myKey())}" style="width:100%;margin:4px 0">
+        <button class="ghost sm" onclick="saveKey()">Save key</button> <button class="ghost sm" onclick="localStorage.removeItem('sb_gemini_key');renderChat()">Remove</button></details>
+    </div>`;
+  const last = [...t.turns].reverse().find(u => u.role === "agent" && u.context);
+  $("chat").innerHTML = `<div class="chatgrid">${tray}<div>
+    <div class="card"><div class="row"><h2 style="margin:0;flex:1">${esc(t.id === "all" ? "Everything" : (t.saved ? t.name : ings.map(i => i.name).join(" + ")))}</h2>
+        ${t.clusters.length === 1 && !t.cues.length ? `<a href="#/results/${encodeURIComponent(t.clusters[0])}">Research and sources →</a>` : ""}</div>
+      <div style="margin-top:6px"><b>Direction</b> ${t.directions.map(d => `<span class="tag dir">${esc(d.text)} <a href="#" title="Drop this direction" onclick="dropChatDir('${d.id}');return false">×</a></span>`).join(" ")
+        || '<span class="mute">none: say what to focus on or avoid, and every answer here keeps to it</span>'}</div>
+      <label class="row" style="margin-top:6px;gap:6px"><input type="checkbox" ${t.share_refs ? "checked" : ""} onchange="setShare(this.checked)">
+        <span>Let the agent read my posts for this blend <span class="mute">(you see a preview of exactly what is sent before each message)</span></span></label></div>
+    <div class="row seg"><button class="${CVIEW === "visual" ? "on" : ""}" onclick="CVIEW='visual';renderChat()">Visual</button>
+      <button class="${CVIEW === "thread" ? "on" : ""}" onclick="CVIEW='thread';renderChat()">Thread</button></div>
+    <div id="cview">${CVIEW === "visual" ? `<div class="card"><div id="viz" class="mute">Drawing…</div></div>` : threadHtml(t)}</div>
+    <div class="composer card"><textarea id="chatin" rows="2" placeholder="Give the blend a task (“outline a short film scene”), ask, or steer (“focus on…”, “avoid…”)" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+      <div class="row"><button class="act" onclick="sendChat()" ${CHATBUSY ? "disabled" : ""}>${t.share_refs ? "Preview what will be sent" : "Send"}</button>
+      <span id="chatstat" class="mute">${t.share_refs ? "Your post text goes out only after you confirm the preview." : "Only tag names, public sources, your directions and your message are sent."}${myKey() ? " Using your own key." : ""}</span></div></div></div></div>
+    <div id="pvdlg"></div>`;
+  renderPicker();
+  if (CVIEW === "visual") drawViz(last, ings);
+  else $("cview").querySelector(".thread")?.lastElementChild?.scrollIntoView({block: "nearest"});
+  if (location.hash !== "#/chat/" + LENS) history.replaceState(null, "", "#/chat/" + encodeURIComponent(LENS));
+}
+// Only plain web links are followed; anything else (javascript:, data:) is shown as text.
+function safeUrl(u) { return /^https?:\/\//i.test(u || "") ? u : ""; }
+function refChip(r) {
+  return `<a class="refc" ${safeUrl(r.link) ? `href="${esc(safeUrl(r.link))}" target="_blank" rel="noopener noreferrer"` : ""} title="${esc((r.caption || "").slice(0, 200))}">${esc(r.ref)} · ${esc((r.title || "").slice(0, 48))}</a>`;
+}
+function threadHtml(t) {
+  const fmt = (txt, cites) => esc(txt).replace(/\[?\b([CP]\d{1,2})\b\]?/g, (m, ref) => cites.some(c => c.ref === ref) ? `<a href="#" class="cite" onclick="openCite(this,'${ref}');return false">${ref}</a>` : m);
+  const turn = (u) => u.role === "user" ? `<div class="msg me"><div class="bub">${esc(u.text)}</div><div class="when">${when(u.at)}</div></div>`
+    : `<div class="msg ai"><div class="who">second brain${u.model ? " · " + esc(u.model) : ""}${u.context?.shared ? " · read your shared posts" : ""}</div><div class="bub">
+        ${u.direction ? `<div><span class="tag dir">direction set</span> ${esc(u.direction)}</div>` : ""}
+        ${u.text ? `<div>${fmt(u.text, u.cites || [])}</div>` : ""}
+        ${(u.context?.parts || []).map(p => `<div class="part"><b>${esc(p.ingredient)}</b> brings: ${esc(p.brings)}<div>${p.refs.map(refChip).join("")}</div></div>`).join("")}
+        ${u.context?.meet_text ? `<div class="part meet"><b>Where they meet</b>: ${esc(u.context.meet_text)}</div>` : ""}
+        ${u.context?.result ? `<div class="part result"><b>Result</b>: ${esc(u.context.result)}</div>` : ""}
+        ${(u.cites || []).map(c => `<details class="cref" data-ref="${c.ref}"><summary>${esc(c.ref)} · ${esc(c.kind)} · ${esc(c.source || "")}</summary>
+          <div class="quote">${esc(c.text)}</div><a class="mute" href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener noreferrer">${esc(c.url)}</a></details>`).join("")}
+        ${u.context ? `<details class="ctx"><summary class="mute">Your posts it drew on (${u.context.mine.length} of ${u.context.items}) · ${u.context.findings} findings</summary>
+          <div>${u.context.mine.map(refChip).join("")}</div>
+          <div class="mute">Sent: tag names (${esc((u.context.sent_tags || []).slice(0, 12).join(", "))})${u.context.shared ? `, and the text of ${u.context.shared_refs.length} posts you previewed and shared` : "; your post text stayed here"}.</div></details>` : ""}
+        ${u.suggest ? `<div class="mute" style="margin-top:6px">Not covered by your research yet: “${esc(u.suggest)}”</div>` : ""}
+      </div><div class="when">${when(u.at)}</div></div>`;
+  return `<div class="thread">${t.turns.map(turn).join("") || `<div class="msg ai"><div class="bub">Give this blend a task, for example “an idea for a short film that uses this” or “an artwork concept”. I answer through each interest separately, then where they meet, and show which of your posts shaped each part.</div></div>`}</div>`;
+}
+// Visual: the blend as a mind map of your own activity, in the style of a topic's network graph.
+// Centre: the blend. Ring 1: its interests. Around each interest: tags that recur with it (blue), your posts
+// (orange = saved, grey = liked) and verified research findings (green). Purple: posts where interests meet.
+// After an answer, the posts it rests on are ringed in red and each interest shows what it brought.
+let MMAP = null, MSEL = null;
+async function drawViz(last, ings) {
+  const el = $("viz"); if (!el) return;
+  const q = [...(CT?.turns || [])].reverse().find(u => u.role === "user")?.text || "";
+  const key = LENS + "|" + q;
+  if (!MMAP || MMAP.key !== key) {
+    el.textContent = "Drawing your mind map…";
+    const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}/map?q=${encodeURIComponent(q)}`);
+    const m = await r.json().catch(() => null);
+    if (!r.ok || !m) { el.textContent = (m && m.detail) || "Could not draw this blend."; return; }
+    MMAP = {key, m}; MSEL = null;
+  }
+  mindMap(el, MMAP.m, last?.context || null);
+}
+function mindMap(el, m, ctx) {
+  const B = m.ingredients, K = Math.max(1, B.length), W = 1080, H = 860, cx = W / 2, cy = H / 2, cap = K > 3 ? 4 : 6;
+  const R1 = 200, RT = 300, RL = 385, RM = 112, span = Math.min(2 * Math.PI / K, 2.1) * 0.9;
+  const parts = Object.fromEntries((ctx?.parts || []).map(p => [p.ingredient.toLowerCase(), p]));
+  const cited = new Set((ctx?.parts || []).flatMap(p => (p.refs || []).map(r => r.link || r.title)).concat((ctx?.mine || []).filter(r => (r.ingredients || []).length > 1 && ctx?.meet_text).map(r => r.link || r.title)));
+  const N = {}, E = [];  // nodes by key, edges [from, to, kind]
+  const add = (k, o) => (N[k] = {k, ...o});
+  add("c", {x: cx, y: cy, t: "center", label: m.center.name});
+  const meetIds = new Set(m.meets);
+  B.forEach((g, i) => {
+    const a = 2 * Math.PI * i / K - Math.PI / 2 + (K === 1 ? 0 : 0), bx = cx + R1 * Math.cos(a), by = cy + R1 * Math.sin(a);
+    add("b" + i, {x: bx, y: by, a, t: "branch", g, part: parts[g.name.toLowerCase()]}); E.push(["c", "b" + i, "trunk"]);
+    const mine = m.posts.filter(p => p.ingredients.includes(g.id) && !meetIds.has(p.id)).slice(0, cap);
+    const outer = [...mine.map(p => ["p", p]), ...g.findings.map(f => ["f", f])];
+    const fan = (list, R, kind) => list.forEach((x, j) => {
+      const aa = a + (list.length === 1 ? 0 : -span / 2 + span * j / (list.length - 1));
+      const k = kind + i + "-" + j;
+      add(k, {x: cx + R * Math.cos(aa), y: cy + R * Math.sin(aa), a: aa, t: kind === "t" ? "tag" : x[0] === "p" ? "post" : "finding", d: kind === "t" ? x : x[1]});
+      E.push(["b" + i, k, kind === "t" ? "tag" : x[0] === "p" ? "post" : "finding"]);
+    });
+    fan(g.tags.slice(0, cap), RT, "t"); fan(outer, RL, "o");
+  });
+  // where interests meet: on a small ring of their own, at the mean angle of their branches, spread apart
+  const meets = m.posts.filter(p => meetIds.has(p.id)).map(p => {
+    const bs = p.ingredients.map(id => B.findIndex(g => g.id === id)).filter(i => i >= 0);
+    const a = Math.atan2(bs.reduce((s, i) => s + Math.sin(N["b" + i].a), 0), bs.reduce((s, i) => s + Math.cos(N["b" + i].a), 0));
+    return {p, bs, a};
+  }).sort((u, v) => u.a - v.a);
+  const gap = 2 * Math.PI / Math.max(meets.length, 12);
+  meets.forEach((u, j) => { if (j && u.a - meets[j - 1].a < gap) u.a = meets[j - 1].a + gap; });
+  meets.forEach((u, j) => { add("m" + j, {x: cx + RM * Math.cos(u.a), y: cy + RM * Math.sin(u.a), a: u.a, t: "meet", d: u.p});
+    u.bs.forEach(i => E.push(["b" + i, "m" + j, "meet"])); });
+  const sel = MSEL && N[MSEL] ? MSEL : null;
+  const linked = new Set(sel ? [sel, ...E.filter(e => e[0] === sel || e[1] === sel).flatMap(e => [e[0], e[1]])] : []);
+  const dim = (k) => sel && !linked.has(k);
+  const isCited = (d) => d && cited.has(d.link || d.title);
+  const col = {trunk: "#1d1d1f", tag: "#2f6fde", post: "#b26b00", finding: "#1f8a4c", meet: "#7b4fd6"};
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" class="mmap" style="max-height:780px">`;
+  E.forEach(([f, t, kind]) => { const a = N[f], b = N[t], on = sel && linked.has(f) && linked.has(t);
+    const mx = (a.x + b.x) / 2 + (kind === "trunk" ? 0 : (cx - (a.x + b.x) / 2) * 0.12), my = (a.y + b.y) / 2 + (kind === "trunk" ? 0 : (cy - (a.y + b.y) / 2) * 0.12);
+    svg += `<path d="M ${a.x} ${a.y} Q ${mx} ${my} ${b.x} ${b.y}" fill="none" stroke="${col[kind]}" stroke-width="${kind === "trunk" ? 3 : on ? 1.8 : 1}"
+      ${kind === "meet" ? 'stroke-dasharray="4 3"' : ""} opacity="${dim(t) ? 0.06 : kind === "trunk" ? 0.55 : on ? 0.9 : 0.35}"/>`; });
+  const anchor = (a) => Math.cos(a) > 0.25 ? "start" : Math.cos(a) < -0.25 ? "end" : "middle";
+  const lab = (n, txt, r) => { const a = n.a ?? 0, lx = n.x + (r + 6) * Math.cos(a), ly = n.y + (r + 6) * Math.sin(a) + 4;
+    return `<text x="${lx}" y="${ly}" text-anchor="${anchor(a)}" class="ml">${esc(txt)}</text>`; };
+  Object.values(N).forEach(n => {
+    const o = dim(n.k) ? 0.15 : 1, on = sel === n.k;
+    let g = `<g class="mn" data-k="${n.k}" opacity="${o}">`;
+    if (n.t === "center") {
+      g += `<circle cx="${n.x}" cy="${n.y}" r="58" fill="#1d1d1f"/><text x="${n.x}" y="${n.y - 2}" text-anchor="middle" class="mc">${esc(m.center.name.length > 15 ? m.center.name.slice(0, 14) + "…" : m.center.name)}</text>
+        <text x="${n.x}" y="${n.y + 14}" text-anchor="middle" class="mc s">${m.center.n_posts} of your posts</text>`;
+    } else if (n.t === "branch") {
+      const txt = (n.g.kind === "topic" ? "◎ " : "# ") + n.g.name, w = Math.min(210, 28 + txt.length * 8.2);
+      g += `<rect x="${n.x - w / 2}" y="${n.y - 17}" width="${w}" height="34" rx="17" fill="${n.part ? "#eef7f0" : "#eef2fb"}" stroke="${on ? "#b3261e" : n.part ? "#1f8a4c" : "#2f6fde"}" stroke-width="2"/>
+        <text x="${n.x}" y="${n.y - 1}" text-anchor="middle" class="mb">${esc(txt.slice(0, 24))}</text><text x="${n.x}" y="${n.y + 12}" text-anchor="middle" class="ml s">${n.g.n} posts${n.g.saves ? ` · ${n.g.saves} saved` : ""}</text>`;
+    } else if (n.t === "tag") {
+      g += `<circle cx="${n.x}" cy="${n.y}" r="${4 + Math.min(8, Math.sqrt(n.d.n) * 1.6)}" fill="#9db8ea" stroke="${on ? "#b3261e" : "#fff"}" stroke-width="2"/>${lab(n, `${n.d.name} (${n.d.n})`, 9)}`;
+    } else if (n.t === "finding") {
+      g += `<rect x="${n.x - 6}" y="${n.y - 6}" width="12" height="12" rx="2" fill="#1f8a4c" stroke="${on ? "#b3261e" : "#fff"}" stroke-width="2"/>${lab(n, n.d.text.slice(0, 26) + "…", 8)}`;
+    } else {
+      const save = (n.d.actions || []).includes("save"), c = isCited(n.d);
+      g += `<circle cx="${n.x}" cy="${n.y}" r="${on ? 8 : 6}" fill="${n.t === "meet" ? "#7b4fd6" : save ? "#b26b00" : "#8a8a8e"}" stroke="${on || c ? "#b3261e" : "#fff"}" stroke-width="${c ? 3 : 2}"/>
+        ${n.t === "meet" ? "" : lab(n, (n.d.title || "(untitled)").slice(0, 24), 8)}`;
+    }
+    svg += g + `<title>${esc(n.t === "branch" ? n.g.name : n.t === "center" ? m.center.name : n.t === "finding" ? n.d.text : n.t === "tag" ? n.d.name : (n.d.title || "") + (n.d.caption ? " — " + n.d.caption : ""))}</title></g>`;
+  });
+  svg += "</svg>";
+  el.onclick = (e) => { const g = e.target.closest(".mn"); if (!g) return; MSEL = MSEL === g.dataset.k ? null : g.dataset.k; mindMap(el, m, ctx); };
+  el.innerHTML = `<div class="row" style="gap:12px;flex-wrap:wrap"><b>${esc(m.center.name)}</b>
+      <span class="mute">${m.center.n_posts} posts from your Instagram activity${m.center.first ? ` · ${esc(m.center.first)} → ${esc(m.center.last)}` : ""} · built on this computer, nothing is sent</span></div>
+    <div class="mute mlegend"><span style="color:#2f6fde">●</span> tags that recur with an interest · <span style="color:#b26b00">●</span> saved · <span style="color:#8a8a8e">●</span> liked ·
+      <span style="color:#7b4fd6">●</span> posts where your interests meet · <span style="color:#1f8a4c">■</span> verified research${ctx ? ' · <span style="color:#b3261e">○</span> posts the last answer rests on' : ""}</div>
+    ${svg}${ctx && (ctx.result || ctx.meet_text) ? `<div class="part result">${ctx.result ? `<b>Result</b>: ${esc(ctx.result)}` : ""}${ctx.meet_text ? `<div><b>Where they meet</b>: ${esc(ctx.meet_text)}</div>` : ""}</div>` : ""}
+    <div class="card mdetail">${mDetail(sel && N[sel], m)}</div>`;
+}
+function askAbout(txt) { const t = $("chatin"); if (t) { t.value = txt; t.focus(); } }
+function mDetail(n, m) {
+  if (!n) return '<span class="mute">Click any dot or interest to see what is behind it. Click it again to clear.</span>';
+  const link = (u, txt) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${txt}</a>` : "";
+  if (n.t === "center") return `<b>${esc(m.center.name)}</b> <span class="mute">${m.center.n_posts} posts · ${m.ingredients.length} interests · ${m.meets.length} posts where they meet</span>`;
+  if (n.t === "branch") { const g = n.g;
+    return `<b>${esc(g.name)}</b> <span class="mute">${g.kind} · ${g.n} posts (${g.saves} saved)${g.first ? ` · ${esc(g.first)} → ${esc(g.last)}` : ""}</span>
+      ${n.part ? `<div class="part"><b>What it brings to the answer</b>: ${esc(n.part.brings)}</div>` : ""}
+      <div>${g.tags.map(t => `<span class="tag">${esc(t.name)} ${t.n}</span>`).join(" ") || '<span class="mute">No other recurring tags.</span>'}</div>
+      ${g.findings.length ? `<div style="margin-top:6px"><b>Research</b>${g.findings.map(f => `<div class="mute">• ${esc(f.text)} ${link(f.url, "source")}</div>`).join("")}</div>` : '<div class="mute">No verified research for this interest yet.</div>'}
+      <div class="row" style="margin-top:6px">${g.kind === "topic" ? `<a class="ghost" href="${topicHref(g.id)}">Open topic page</a>` : ""}
+        <button class="ghost" onclick="askAbout('What does ${esc(g.name).replace(/'/g, "")} add to this blend, based on my posts?')">Ask about it</button></div>`; }
+  if (n.t === "tag") return `<b>tag: ${esc(n.d.name)}</b> <span class="mute">on ${n.d.n} of the posts in this interest</span>
+      <div><button class="ghost" onclick="askAbout('How does ${esc(n.d.name).replace(/'/g, "")} fit into this blend?')">Ask about it</button></div>`;
+  if (n.t === "finding") return `<b>Research finding</b><div>${esc(n.d.text)}</div><div class="mute">${esc(n.d.source || "")} ${link(n.d.url, "open source ↗")}</div>`;
+  const p = n.d, names = Object.fromEntries(m.ingredients.map(g => [g.id, g.name]));
+  return `<b>${esc(p.title || "(untitled)")}</b> <span class="mute">you ${esc((p.actions || []).join(" + "))} · ${esc(p.at || "undated")} · in ${esc(p.ingredients.map(i => names[i]).join(" + "))}</span>
+    ${p.caption ? `<div class="quote">${esc(p.caption)}</div>` : ""}<div class="mute">tags: ${esc((p.tags || []).join(", ") || "none")}</div>
+    <div>${link(p.link, "open post ↗")}</div>`;
+}
+let TAGQ = "", TOPALL = false;
+function topicList() {
+  let list = CAT.topics;
+  const more = !TOPALL && list.length > 15;
+  if (more) list = list.slice(0, 15);
+  return list.map(tp => `<div class="ltopic">
+      <div class="row" style="gap:6px">${thumb(tp).replace('width="160" height="90"', 'width="96" height="54"')}
+        <button class="ghost sm" onclick="toggleSel('clusters','${tp.id}')">${LSEL.clusters.has(tp.id) ? "In blend" : "Add whole topic"}</button></div>
+      <div>${tp.tags.map(g => `<button class="chip ${LSEL.cues.has(g.id) ? "on" : ""}" onclick="toggleSel('cues','${g.id}')" title="${g.n} of your items">${esc(g.name)}</button>`).join("")}</div></div>`).join("")
+    + (more ? `<button class="ghost sm" onclick="TOPALL=true;renderPicker()">Show all ${CAT.topics.length} topics</button>` : "");
+}
+function renderPicker() {
+  const el = $("ltopics"); if (el) el.innerHTML = topicList();
+  const sug = $("tagsug"); if (!sug) return;
+  const q = TAGQ.trim().toLowerCase();
+  sug.innerHTML = q ? allTags().filter(g => g.name.toLowerCase().includes(q) && !LSEL.cues.has(g.id)).slice(0, 8)
+    .map(g => `<button class="chip" onclick="TAGQ='';toggleSel('cues','${g.id}')">+ ${esc(g.name)} <span class="mute">${g.n}</span></button>`).join("")
+    || '<span class="mute">No interest by that name in your activity.</span>' : "";
+}
+function openCite(a, ref) { const d = a.closest(".bub").querySelector(`details.cref[data-ref="${ref}"]`); if (d) { d.open = true; d.scrollIntoView({block: "nearest"}); } }
+async function pickLens() {
+  const j = await post("/api/chat/lens", {clusters: [...LSEL.clusters], cues: [...LSEL.cues], lenses: [...LSEL.lenses]});
+  if (j.id) { LENS = j.id; renderChat(); }
+}
+function toggleSel(kind, id) { LSEL[kind].has(id) ? LSEL[kind].delete(id) : LSEL[kind].add(id); pickLens(); }
+function lensAll() { LSEL = {clusters: new Set(), cues: new Set(), lenses: new Set()}; pickLens(); }
+async function saveLens() {
+  const j = await post("/api/chat/lens", {clusters: [...LSEL.clusters], cues: [...LSEL.cues], lenses: [...LSEL.lenses], save: true, name: $("lname").value});
+  if (j.id) { CAT = null; LSEL.lenses = new Set(); renderChat(j.id); }
+}
+async function forgetLens(id) { await post("/api/chat/lens", {forget: id}); CAT = null; LSEL.lenses.delete(id); renderChat(); }
+function saveKey() { const v = $("mykey").value.trim(); v ? localStorage.setItem("sb_gemini_key", v) : localStorage.removeItem("sb_gemini_key"); renderChat(); }
+async function setShare(on) { await post(`/api/chat/${encodeURIComponent(LENS)}/switch`, {on}); renderChat(); }
+async function sendChat() {
+  const v = $("chatin").value.trim(); if (!v || CHATBUSY) return;
+  if (CT?.share_refs) {  // show exactly what would go out, and send only on confirm
+    $("chatstat").textContent = "Building the preview…";
+    const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}/preview`, {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({text: v})});
+    const pv = await r.json().catch(() => ({}));
+    if (!r.ok) { $("chatstat").innerHTML = `<span style="color:var(--bad)">${esc(pv.detail || "failed")}</span>`; return; }
+    PVIEW = {text: v, hash: pv.hash};
+    const ing = Object.fromEntries((pv.ingredients || []).map(g => [g.id, g.name]));
+    $("pvdlg").innerHTML = `<div class="dlgback"><div class="card dlg">
+      <h3 style="margin-top:0">These ${pv.posts.length} posts of yours will be sent with your message</h3>
+      <div class="mute">Only this text leaves your computer for this one message. Handles and ids are masked.</div>
+      <div class="pvnodes">${pv.posts.map(p => `<div class="pvn"><span class="ing">${esc((p.ingredients || []).map(i => ing[i] || "").filter(Boolean).join(" + ") || "blend")}</span> → <b>${esc(p.ref)}</b> ${esc(p.title)}</div>`).join("")}</div>
+      ${pv.dropped.length ? `<div class="mute">Left out: ${pv.dropped.map(d => `${esc(d.title)} (${esc(d.reason)})`).join("; ")}</div>` : ""}
+      <details><summary class="mute">Exact text that will be sent</summary><pre class="pvtext">${esc(pv.text)}</pre></details>
+      <div class="row" style="margin-top:10px"><button class="act" onclick="confirmSend()">Send with these posts</button><button class="ghost" onclick="$('pvdlg').innerHTML='';$('chatstat').textContent='Not sent.'">Cancel</button></div></div></div>`;
+    $("chatstat").textContent = "Check the preview.";
+    return;
+  }
+  await doSend(v, null);
+}
+async function confirmSend() { $("pvdlg").innerHTML = ""; if (PVIEW) await doSend(PVIEW.text, PVIEW.hash); PVIEW = null; }
+async function doSend(v, hash) {
+  CHATBUSY = true; $("chatstat").textContent = "Thinking through your blend…"; $("chatin").value = "";
+  const headers = {"content-type": "application/json"}; if (myKey()) headers["x-gemini-key"] = myKey();
+  const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}`, {method: "POST", headers, body: JSON.stringify(hash ? {text: v, share_hash: hash} : {text: v})});
+  const j = await r.json().catch(() => ({}));
+  CHATBUSY = false;
+  if (!r.ok) { $("chatstat").innerHTML = `<span style="color:var(--bad)">${esc(j.detail || "failed")}</span>`; $("chatin").value = v; return; }
+  renderChat();
+}
+async function dropChatDir(id) { await post(`/api/chat/${encodeURIComponent(LENS)}/direction`, {drop: id}); renderChat(); }
+
+// The staircase, drawn with the Hairline kernel: rounded solids in one stroke, the bright stroke the only highlight.
+// One block per step, climbing away from the viewer. Hover lifts a block; picking reads each block's rest top (rule 01).
+function stairs(host, steps, onPick, onRead) {
+  const {Cam, fit, proj, unproj, facing, rings, prism, solid, put, mk, register, pointer, disposer, tween, tset, tval, tdone} = HL;
+  HL.inject(document);
+  host.innerHTML = ""; host.setAttribute("data-hairline", "stairs"); host.tabIndex = 0;
+  const bag = disposer(), svg = mk("svg", {viewBox: "0 0 400 320", "aria-hidden": "true"}, host);
+  const n = Math.max(1, steps.length), W = 34, D = 44, GAP = 5, RISE = n > 6 ? 9 : 12, BASE = 7, LIFT = 8;
+  const geo = steps.map((s, i) => { const x0 = (n - 1 - i) * (W + GAP), y0 = [0, 6, 2, 8][i % 4];
+    return {x0, y0, x1: x0 + W, y1: y0 + D, z: BASE + i * RISE + (i % 3 === 1 ? 2.5 : 0)}; });
+  let C, P;
+  for (let S = 2.3; S > 0.6; S -= 0.05) {  // the largest scale whose lifted pose fits the frame
+    C = Cam(45, 0.5, S); const pts = [];
+    geo.forEach(g => [[g.x0, g.y0], [g.x1, g.y0], [g.x0, g.y1], [g.x1, g.y1]].forEach(([x, y]) => { pts.push([x, y, 0], [x, y, g.z + LIFT]); }));
+    fit(C, pts, 200, 166); P = proj(C);
+    const xs = pts.map(p => P(...p)[0]), ys = pts.map(p => P(...p)[1]);
+    if (Math.max(...xs) - Math.min(...xs) <= 300 && Math.max(...ys) - Math.min(...ys) <= 236) break;
+  }
+  const front = facing(C), sols = [], rg = [], tw = [], last = [];
+  const order = steps.map((_, i) => i).sort((a, b) => (geo[a].x0 + geo[a].y0) - (geo[b].x0 + geo[b].y0));  // far to near
+  const g0 = mk("g", {}, svg);
+  order.forEach(i => { rg[i] = rings(geo[i].x0, geo[i].y0, geo[i].x1, geo[i].y1, 5, 1.6); sols[i] = solid(g0); tw[i] = tween(0); last[i] = null;
+    if (steps[i].pending) { sols[i].sil.classList.add("dash"); sols[i].cr.classList.add("dash"); } });
+  const firstOpen = Math.max(0, steps.findIndex(s => s.pending)), restMark = steps.some(s => s.pending) ? firstOpen : 0;
+  let hover = null, chosen = null;
+  const active = () => hover ?? chosen ?? restMark;
+  const draw = (now) => { let moving = false;
+    for (let i = 0; i < steps.length; i++) { const v = tval(tw[i], now);
+      if (v !== last[i]) { put(sols[i], prism(P, front, rg[i][0], rg[i][1], 0, geo[i].z + v)); last[i] = v; }
+      if (!tdone(tw[i], now)) moving = true; }
+    return moving; };
+  const loop = register(host, (dt, now) => draw(now)); bag.add(() => loop.unregister());
+  const aim = () => { const now = performance.now(), a = active(), lift = hover ?? chosen;
+    steps.forEach((_, i) => { tset(tw[i], i === lift ? LIFT : 0, now, Math.abs(i - (lift ?? a)) * 40); sols[i].sil.classList.toggle("hi", i === a); });
+    onRead(hover == null && chosen == null ? "rest" : `step ${String(active() + 1).padStart(2, "0")}${steps[active()].pending ? " · waiting" : ""}`);
+    loop.wake(); };
+  const pick = ([sx, sy]) => {  // test each block's rest top, then its mid-height, nearest block first
+    for (const z of [1, 0.5]) { let best = null, bd = 1e9;
+      steps.forEach((_, i) => { const g = geo[i], [x, y] = unproj(C, sx, sy, g.z * z);
+        if (x >= g.x0 - 2 && x <= g.x1 + 2 && y >= g.y0 - 2 && y <= g.y1 + 2) { const dd = Math.hypot(x - (g.x0 + g.x1) / 2, y - (g.y0 + g.y1) / 2) - (z === 1 ? 0 : 6) + i * 0.01;
+          if (dd < bd) { bd = dd; best = i; } } });
+      if (best != null) return best; }
+    return null; };
+  bag.add(pointer(host, {move: (pt) => { const h = pick(pt); if (h !== hover) { hover = h; aim(); } },
+    down: (pt) => { const h = pick(pt); if (h != null) onPick(h); }, leave: () => { hover = null; aim(); }}));
+  draw(performance.now()); aim();
+  return {choose(i) { chosen = i ?? null; aim(); }, destroy() { bag.dispose(); host.innerHTML = ""; }};
 }
 tabs(); load();
 </script>

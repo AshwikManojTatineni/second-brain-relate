@@ -44,7 +44,11 @@ def _open(settings: Settings) -> Store:
 def _after_import(store: Store, settings: Settings, report: ingest.ImportReport) -> dict[str, Any]:
     upd = graph.update(store, settings, report.touched_content)
     proposals = goals.propose_goals(store, settings.profile)
-    return {**report.as_dict(), "links": upd["links"], "changed_clusters": upd["changed_clusters"],
+    groups = None
+    if report.as_dict().get("accepted"):
+        from . import interest_map
+        groups = interest_map.rebuild_map(store, settings.profile)["groups"]
+    return {**report.as_dict(), "interest_groups": groups, "links": upd["links"], "changed_clusters": upd["changed_clusters"],
             "goal_proposals": [p["id"] for p in proposals]}
 
 
@@ -184,8 +188,14 @@ def cmd_goal(s: Settings, a) -> int:
         try:
             if a.goal_cmd == "add":
                 out = interests.add_user_goal(st, s.profile, a.title or "", _split(a.topics), a.tier, a.question)
+            elif a.goal_cmd == "set":
+                out = interests.set_goal(st, s.profile, a.ref, a.tier, a.title)
             elif a.goal_cmd == "ask":
                 out = {"question": interests.ask(st, s.profile, a.ref, a.text)}
+            elif a.goal_cmd == "keep":
+                out = interests.keep(st, s.profile, a.ref, a.priority, a.title)
+            elif a.goal_cmd == "priority":
+                out = interests.set_priority(st, s.profile, a.goal, a.value)
             else:
                 out = {"dismissed": interests.dismiss(st, s.profile, a.goal, a.all)}
         except (KeyError, ValueError) as exc:
@@ -206,6 +216,64 @@ def cmd_interests(s: Settings, a) -> int:
     for r in rows:
         mark = "you" if r["origin"] == "user" else "found"
         print(f"  [{mark:<5}] {r['id']}  {r['label']}  size={r['size']} last={r['latest_day']}  {', '.join(r['goals'])}")
+    return 0
+
+
+def cmd_map(s: Settings, a) -> int:
+    from . import interest_map
+    with _open(s) as st:
+        stats = interest_map.rebuild_map(st, s.profile, a.k) if (a.rebuild or a.k) else None
+        m = interest_map.read_map(st, s.profile)
+    if not m["groups"] and not stats:
+        with _open(s) as st:
+            stats = interest_map.rebuild_map(st, s.profile)
+            m = interest_map.read_map(st, s.profile)
+    if a.json:
+        _print({"rebuilt": stats, **m}, True)
+        return 0
+    g0 = m["groups"][0] if m["groups"] else {}
+    print(f"interest map: {len(m['groups'])} groups (k={g0.get('k')}, silhouette={g0.get('silhouette')}), "
+          f"{len(m['similar'])} SIMILAR_TO links" + (" [rebuilt]" if stats else ""))
+    for g in m["groups"]:
+        print(f"\n[{g['size']}] {g['label']}  ({g['id']})")
+        for i in g["interests"]:
+            kept = [x for x in i["goals"] if x["status"] == "confirmed"]
+            flag = f"  kept p={kept[0]['priority']}" if kept else ""
+            print(f"    {i['similarity']:.2f}  {i['label']}{flag}")
+    return 0
+
+
+def cmd_topic(s: Settings, a) -> int:
+    """The proof behind a topic, and stripping posts or cues that do not belong."""
+    from . import topic_graph
+    with _open(s) as st:
+        try:
+            if a.post or a.cue:
+                out = topic_graph.strip(st, s.profile, a.ref, "post" if a.post else "cue", a.post or a.cue)
+                _print(out, a.json)
+                return 0
+            if a.undo:
+                _print(topic_graph.unstrip(st, s.profile, a.undo), a.json)
+                return 0
+            g = topic_graph.topic_graph(st, s.profile, a.ref)
+        except (KeyError, ValueError) as exc:
+            print(f"error: {exc.args[0] if exc.args else exc}")
+            return EXIT_USAGE
+    if a.json:
+        _print(g, True)
+        return 0
+    print(f"{g['label']}  ({g['id']}, group: {g.get('grp') or '-'})")
+    print(f"  {g['size']} posts over {g['days']} days, {g['first_day']} -> {g['latest_day']}; "
+          f"{g['total_repeats']} repeat links between them")
+    print("  cues: " + ", ".join(f"{c['name']}{'*' if c['defining'] else ''} ({c['posts']})" for c in g["cues"]))
+    for p in g["posts"]:
+        print(f"  {p['day'] or 'undated':<10} {'/'.join(p['actions']):<9} {p['id']}  {(p['title'] or '(untitled)')[:70]}")
+    for r in g["repeats"][:10]:
+        print(f"  repeat {r['source']} -> {r['target']}  shared {', '.join(r['shared'] or [])}")
+    for n in g["nearby"]:
+        print(f"  near {n['label']} ({n['score']})")
+    for x in g["strips"]:
+        print(f"  stripped {x['kind']} {x['value']}  (undo: topic {g['id']} --undo {x['id']})")
     return 0
 
 
@@ -519,12 +587,32 @@ def build_parser() -> argparse.ArgumentParser:
     gp.add_argument("--title")
     gp.add_argument("--tier", choices=["Watch", "Learn", "Do"], default="Learn")
     gp.add_argument("--question", action="append", help="your own research question (repeatable)")
+    gp = gs.add_parser("set", help="give any current topic a goal at the tier you pick")
+    gp.add_argument("ref", help="interest id, label or goal id")
+    gp.add_argument("--tier", choices=["Watch", "Learn", "Do"], default="Learn")
+    gp.add_argument("--title")
     gp = gs.add_parser("ask", help="add your own question under a goal or interest")
     gp.add_argument("ref", help="goal id, interest id or interest label")
     gp.add_argument("text")
-    gp = gs.add_parser("dismiss", help="dismiss a suggested goal (or --all suggestions)")
-    gp.add_argument("goal", nargs="?")
-    gp.add_argument("--all", action="store_true")
+    gp = gs.add_parser("keep", help="keep a suggested goal, or any topic, as an approach guide")
+    gp.add_argument("ref", help="goal id, interest id or interest label")
+    gp.add_argument("--priority", type=float, help="0-100, 50 is neutral")
+    gp.add_argument("--title")
+    for name in ("decline", "dismiss"):
+        gp = gs.add_parser(name, help="decline a goal (or --all suggestions); it is not offered again")
+        gp.add_argument("goal", nargs="?")
+        gp.add_argument("--all", action="store_true")
+    gp = gs.add_parser("priority", help="set a goal's priority 0-100 (50 neutral); moves its research up or down")
+    gp.add_argument("goal")
+    gp.add_argument("value", type=float)
+    sp = sub.add_parser("map", help="k-means interest map: groups of related interests (--rebuild to recompute)")
+    sp.add_argument("--rebuild", action="store_true")
+    sp.add_argument("--k", type=int, help="number of groups (default: chosen by silhouette)")
+    sp = sub.add_parser("topic", help="the proof behind a topic; strip posts or cues that do not belong")
+    sp.add_argument("ref", help="interest id, label or goal id")
+    sp.add_argument("--post", help="content id to remove from the topic")
+    sp.add_argument("--cue", help="cue to remove from the topic")
+    sp.add_argument("--undo", help="strip id to undo")
     sp = sub.add_parser("interests", help="current interests (or --archived)")
     sp.add_argument("--archived", action="store_true")
     sp = sub.add_parser("archive", help="archive an outdated interest; rebuilds keep it archived")
@@ -579,7 +667,7 @@ COMMANDS = {
     "research": cmd_research, "brief": cmd_brief, "trace": cmd_trace, "ab": cmd_ab, "vote": cmd_vote,
     "head": cmd_head, "delete": cmd_delete, "query": cmd_query, "audit": cmd_audit, "serve": cmd_serve,
     "push-neo4j": cmd_push, "demo": cmd_demo,
-    "goal": cmd_goal, "interests": cmd_interests, "archive": cmd_archive, "restore": cmd_archive,
+    "goal": cmd_goal, "interests": cmd_interests, "map": cmd_map, "topic": cmd_topic, "archive": cmd_archive, "restore": cmd_archive,
 }
 
 

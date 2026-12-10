@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 
-from . import egress, goals, graph, ingest, muse_connector, pipeline
+from . import chat, egress, goals, graph, ingest, muse_connector, pipeline
 from . import queries as Q
 from .config import Settings, redact
 from .research import ProviderError
@@ -42,6 +42,12 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
     def index() -> str:
         return (Path(__file__).parent / "static" / "index.html").read_text(encoding="utf-8")
 
+    @app.get("/static/hairline-kernel.js")
+    def hairline_kernel() -> Response:
+        # The Hairline drawing kernel (isometric line figures), served unchanged.
+        js = (Path(__file__).parent / "static" / "hairline-kernel.js").read_text(encoding="utf-8")
+        return Response(js, media_type="text/javascript")
+
     @app.get("/api/state")
     def state() -> dict[str, Any]:
         lh = load_head(settings.models_dir, settings.taste_head, settings.profile)
@@ -61,6 +67,7 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
             "saves": st.query(Q.SORT_SAVES, {"profile": settings.profile, "limit": 60}),
             "clusters": clusters,
             "goals": st.query(Q.GET_GOAL_CONTEXT, {"profile": settings.profile, "cluster": None}),
+            "tasks": interests.tasks(st, settings.profile),
             "gaps": pipeline.rank_gaps(st, settings)["ranked"],
             "runs": st.query("MATCH (r:ResearchRun)-[:INVESTIGATES]->(q:Question) RETURN r.id AS id, r.backend AS backend, "
                              "r.status AS status, r.provider AS provider, r.model AS model, r.started_at AS at, "
@@ -116,6 +123,215 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
             return pipeline.record_vote(st, settings, body["left"], body["right"], body["winner"])
         except (KeyError, ValueError) as exc:
             raise HTTPException(400, str(exc)) from None
+
+    # ---- owner control over topics and goals (loopback page) ----
+    from . import interests
+
+    def _owner(fn):
+        try:
+            return fn()
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(400, str(exc.args[0] if exc.args else exc)) from None
+
+    @app.get("/api/interests")
+    def list_topics(archived: bool = False) -> list[dict[str, Any]]:
+        return interests.list_interests(st, settings.profile, archived)
+
+    @app.post("/api/goals")
+    def add_goal(body: dict[str, Any]) -> dict[str, Any]:
+        topics = body.get("topics") or []
+        if isinstance(topics, str):
+            topics = [t.strip() for t in topics.replace(";", ",").split(",") if t.strip()]
+        qs = body.get("questions") or []
+        if isinstance(qs, str):
+            qs = [q.strip() for q in qs.splitlines() if q.strip()]
+        return _owner(lambda: interests.add_user_goal(st, settings.profile, body.get("title") or "", topics,
+                                                      body.get("tier") or "Learn", qs))
+
+    @app.post("/api/goals/{goal_id}/dismiss")
+    def dismiss_goal(goal_id: str) -> dict[str, Any]:
+        return {"dismissed": _owner(lambda: interests.dismiss(st, settings.profile, goal_id))}
+
+    @app.post("/api/goals-dismiss-all")
+    def dismiss_all() -> dict[str, Any]:
+        return {"dismissed": interests.dismiss(st, settings.profile, all_proposed=True)}
+
+    @app.post("/api/interests/{ref}/archive")
+    def archive_topic(ref: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        return _owner(lambda: interests.archive(st, settings.profile, ref, (body or {}).get("reason")))
+
+    @app.post("/api/interests/{ref}/restore")
+    def restore_topic(ref: str) -> dict[str, Any]:
+        return _owner(lambda: interests.restore(st, settings.profile, ref))
+
+    @app.post("/api/interests/{ref}/goal")
+    def set_topic_goal(ref: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        body = body or {}
+        return _owner(lambda: interests.set_goal(st, settings.profile, ref, body.get("tier") or "Learn", body.get("title")))
+
+    @app.post("/api/goals/{goal_id}/keep")
+    def keep_goal(goal_id: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        body = body or {}
+        return _owner(lambda: interests.keep(st, settings.profile, goal_id, body.get("priority"), body.get("title")))
+
+    @app.post("/api/interests/{ref}/keep")
+    def keep_topic(ref: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        body = body or {}
+        return _owner(lambda: interests.keep(st, settings.profile, ref, body.get("priority"), body.get("title")))
+
+    from . import guide
+
+    @app.get("/api/results")
+    def results_index() -> list[dict[str, Any]]:
+        return guide.kept_topics(st, settings.profile)
+
+    @app.get("/api/results/{ref}")
+    def results_topic(ref: str) -> dict[str, Any]:
+        cl = _owner(lambda: interests.resolve_cluster(st, settings.profile, ref))
+        return json.loads(redact(json.dumps(guide.topic_results(st, settings.profile, cl["id"]), default=str)))
+
+    @app.post("/api/results/{ref}/research")
+    def results_research(ref: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        body = body or {}
+        backend = body.get("backend") or ("replay" if settings.mode == "demo" else "live")
+        if backend not in ("live", "replay"):
+            raise HTTPException(400, "backend must be live or replay")
+        cl = _owner(lambda: interests.resolve_cluster(st, settings.profile, ref))
+        return _owner(lambda: guide.research_topic(st, settings, cl["id"], backend, body.get("tasks")))
+
+    def _cl(ref: str) -> str:
+        return _owner(lambda: interests.resolve_cluster(st, settings.profile, ref))["id"]
+
+    # ---- Chat: answers inside a lens the owner picks (topics, single tags, saved lenses combined)
+    @app.get("/api/chat/catalog")
+    def chat_catalog() -> dict[str, Any]:
+        return json.loads(redact(json.dumps(chat.catalog(st, settings.profile), default=str)))
+
+    @app.post("/api/chat/lens")
+    def chat_lens(body: dict[str, Any]) -> dict[str, Any]:
+        """Resolve a selection to one lens; with `save`, keep it under a name for later combining."""
+        lz = _owner(lambda: chat.resolve(st, settings.profile, body.get("clusters"), body.get("cues"), body.get("lenses")))
+        if body.get("save"):
+            return _owner(lambda: chat.save_lens(st, settings.profile, lz["id"], body.get("name", "")))
+        if body.get("forget"):
+            return _owner(lambda: chat.forget_lens(st, settings.profile, body["forget"]))
+        return lz
+
+    @app.get("/api/chat/{lens_id}")
+    def chat_thread(lens_id: str) -> dict[str, Any]:
+        return json.loads(redact(json.dumps(_owner(lambda: chat.thread(st, settings.profile, lens_id)), default=str)))
+
+    @app.post("/api/chat/{lens_id}")
+    def chat_ask(lens_id: str, body: dict[str, Any], x_gemini_key: str | None = Header(default=None)) -> dict[str, Any]:
+        """The owner's own key may come with the request; it is used for this call only, never stored or logged."""
+        key = (x_gemini_key or "").strip() or None
+        share = {"hash": body["share_hash"]} if body.get("share_hash") else None
+        try:
+            out = _owner(lambda: chat.ask(st, settings, lens_id, body.get("text", ""), key=key, share=share))
+        except chat.StalePreview as exc:
+            raise HTTPException(409, str(exc)) from None
+        except chat.SharingOff as exc:
+            raise HTTPException(403, str(exc)) from None
+        except (ProviderError, egress.EgressBlocked) as exc:
+            msg = redact(exc)
+            raise HTTPException(502, msg.replace(key, "[key]") if key else msg) from None
+        return json.loads(redact(json.dumps(out, default=str)))
+
+    @app.post("/api/chat/{lens_id}/preview")
+    def chat_preview(lens_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Exactly what sharing your references would send; nothing is sent here."""
+        pv = _owner(lambda: chat.preview(st, settings.profile, lens_id, body.get("text", "")))
+        pv.pop("_allowed", None)
+        return pv
+
+    @app.get("/api/chat/{lens_id}/map")
+    def chat_map(lens_id: str, q: str = "") -> dict[str, Any]:
+        """The blend as a mind map of your own activity; built locally, nothing is sent."""
+        return json.loads(redact(json.dumps(_owner(lambda: chat.mind_map(st, settings.profile, lens_id, q)), default=str)))
+
+    @app.post("/api/chat/{lens_id}/switch")
+    def chat_switch(lens_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        return _owner(lambda: chat.set_switch(st, settings.profile, lens_id, bool(body.get("on"))))
+
+    @app.post("/api/chat/{lens_id}/direction")
+    def chat_direction(lens_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        if body.get("drop"):
+            return _owner(lambda: chat.drop_direction(st, settings.profile, lens_id, body["drop"]))
+        return _owner(lambda: chat.add_direction(st, settings.profile, lens_id, body.get("text", "")))
+
+    @app.get("/api/results/{ref}/conversation")
+    def results_conversation(ref: str) -> dict[str, Any]:
+        cid = _cl(ref)
+        return json.loads(redact(json.dumps(guide.conversation(st, settings.profile, cid), default=str)))
+
+    @app.post("/api/results/{ref}/ask")
+    def results_ask(ref: str, body: dict[str, Any]) -> dict[str, Any]:
+        cid = _cl(ref)
+        try:
+            out = _owner(lambda: guide.ask(st, settings, cid, body.get("text", "")))
+        except (ProviderError, egress.EgressBlocked) as exc:
+            raise HTTPException(502, redact(exc)) from None
+        return json.loads(redact(json.dumps(out, default=str)))
+
+    @app.post("/api/results/{ref}/direction")
+    def results_direction(ref: str, body: dict[str, Any]) -> dict[str, Any]:
+        cid = _cl(ref)
+        if body.get("drop"):
+            return _owner(lambda: guide.drop_direction(st, settings.profile, cid, body["drop"]))
+        return _owner(lambda: guide.set_direction(st, settings.profile, cid, body.get("text", "")))
+
+    @app.post("/api/results/{ref}/source")
+    def results_source(ref: str, body: dict[str, Any]) -> dict[str, Any]:
+        cid = _cl(ref)
+        return _owner(lambda: guide.mark_source(st, settings.profile, cid, body.get("url", ""), bool(body.get("off_topic"))))
+
+    @app.post("/api/results/{ref}/plan")
+    def results_plan(ref: str) -> dict[str, Any]:
+        cl = _owner(lambda: interests.resolve_cluster(st, settings.profile, ref))
+        return _owner(lambda: guide.build_plan(st, settings, cl["id"]))
+
+    @app.post("/api/tasks/{qid}/keep")
+    def keep_task(qid: str) -> dict[str, Any]:
+        return _owner(lambda: interests.keep_task(st, settings.profile, qid))
+
+    @app.post("/api/tasks/{qid}/decline")
+    def decline_task(qid: str) -> dict[str, Any]:
+        return _owner(lambda: interests.decline_task(st, settings.profile, qid))
+
+    @app.post("/api/goals/{goal_id}/priority")
+    def goal_priority(goal_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        return _owner(lambda: interests.set_priority(st, settings.profile, goal_id, body.get("priority")))
+
+    from . import interest_map, topic_graph
+
+    @app.get("/api/interests/{ref}/graph")
+    def topic_evidence(ref: str) -> dict[str, Any]:
+        return _owner(lambda: topic_graph.topic_graph(st, settings.profile, ref))
+
+    @app.post("/api/interests/{ref}/strip")
+    def strip_node(ref: str, body: dict[str, Any]) -> dict[str, Any]:
+        return _owner(lambda: topic_graph.strip(st, settings.profile, ref, body.get("kind", ""), body.get("value", "")))
+
+    @app.post("/api/strips/{strip_id}/undo")
+    def undo_strip(strip_id: str) -> dict[str, Any]:
+        return _owner(lambda: topic_graph.unstrip(st, settings.profile, strip_id))
+
+    @app.get("/api/map")
+    def get_map() -> dict[str, Any]:
+        m = interest_map.read_map(st, settings.profile)
+        if not m["groups"]:
+            interest_map.rebuild_map(st, settings.profile)
+            m = interest_map.read_map(st, settings.profile)
+        return m
+
+    @app.post("/api/map/rebuild")
+    def rebuild_map(body: dict[str, Any] | None = None) -> dict[str, Any]:
+        k = (body or {}).get("k")
+        return _owner(lambda: interest_map.rebuild_map(st, settings.profile, int(k) if k else None))
+
+    @app.post("/api/questions")
+    def ask(body: dict[str, Any]) -> dict[str, Any]:
+        return {"question": _owner(lambda: interests.ask(st, settings.profile, body.get("ref", ""), body.get("text", "")))}
 
     @app.post("/v1/activities/batch")
     async def batch(request: Request, authorization: str | None = Header(default=None)) -> dict[str, Any]:
