@@ -437,6 +437,42 @@ def cmd_audit(s: Settings, a) -> int:
     return 0
 
 
+def cmd_start(s: Settings, a) -> int:
+    """Import everything in mydata/ (or --folder), then open the app. Safe to re-run: only new rows are added."""
+    from . import mydata
+
+    folder = Path(a.folder) if a.folder else repo_root() / "mydata"
+    if s.mode == "demo":
+        print("start is for your own data: use a profile name without the demo- prefix (default: me)")
+        return EXIT_USAGE
+    if not folder.is_dir():
+        folder.mkdir(parents=True)
+    with _open(s) as st:
+        out = mydata.load(st, s, folder)
+    for f in out["files"]:
+        name = Path(f["file"]).name
+        print(f"  {name}: " + (f["error"] if "error" in f else
+              f"{f['accepted']} new, {f['duplicate']} already in, {f['rejected']} rejected, {f['review']} to review"
+              + (f" ({'; '.join(f['reasons'])})" if f["rejected"] and f["reasons"] else "")))
+    if not out["files"]:
+        print(f"No data found in {folder}. Put your Instagram export (zip or folder) or CSV/JSON/JSONL files there "
+              "and run this again. See mydata/PUT_YOUR_DATA_HERE.md.")
+    else:
+        print(f"{s.profile}: {out['accepted']} new rows, {out['links']} links, {len(out['interests'])} interests"
+              + (": " + ", ".join(out["interests"][:6]) if out["interests"] else "")
+              + f". Graph: {s.store_path}")
+    if a.no_serve:
+        return 0
+    url = f"http://127.0.0.1:{a.port}"
+    print(f"Opening {url}  (Ctrl+C to stop)")
+    if not a.no_browser:
+        import threading
+        import webbrowser
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+    a.host, a.allow_remote = "127.0.0.1", False
+    return cmd_serve(s, a)
+
+
 def cmd_serve(s: Settings, a) -> int:
     import uvicorn
 
@@ -649,6 +685,11 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--host", default="127.0.0.1")
     sp.add_argument("--port", type=int, default=8765)
     sp.add_argument("--allow-remote", action="store_true")
+    sp = sub.add_parser("start", help="import everything in mydata/ and open the app (profile 'me' by default)")
+    sp.add_argument("--folder", help="folder to import (default: mydata/ in the repository)")
+    sp.add_argument("--port", type=int, default=8765)
+    sp.add_argument("--no-serve", action="store_true", help="import only, do not start the app")
+    sp.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
     sp = sub.add_parser("push-neo4j", help="mirror the store into Neo4j/Aura via relate push")
     sp.add_argument("--to", required=True, help="env file with NEO4J_URI / NEO4J_USERNAME / NEO4J_PASSWORD")
     sp.add_argument("--dry-run", action="store_true")
@@ -666,7 +707,7 @@ COMMANDS = {
     "clusters": cmd_clusters, "review": cmd_review, "goals": cmd_goals, "confirm": cmd_confirm, "gaps": cmd_gaps,
     "research": cmd_research, "brief": cmd_brief, "trace": cmd_trace, "ab": cmd_ab, "vote": cmd_vote,
     "head": cmd_head, "delete": cmd_delete, "query": cmd_query, "audit": cmd_audit, "serve": cmd_serve,
-    "push-neo4j": cmd_push, "demo": cmd_demo,
+    "push-neo4j": cmd_push, "demo": cmd_demo, "start": cmd_start,
     "goal": cmd_goal, "interests": cmd_interests, "map": cmd_map, "topic": cmd_topic, "archive": cmd_archive, "restore": cmd_archive,
 }
 
@@ -678,6 +719,8 @@ def main(argv: list[str] | None = None) -> int:
         except AttributeError:
             pass
     a = build_parser().parse_args(argv)
+    if a.cmd == "start" and not a.profile:
+        a.profile = "me"  # predictable for everyone; --profile picks another graph
     try:
         s = settings_for(a.profile, a.data)
     except ValueError as exc:

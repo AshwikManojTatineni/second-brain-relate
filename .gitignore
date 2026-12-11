@@ -5,7 +5,9 @@
 *.env
 !.env.example
 # generated stores, models, inboxes and audit logs
-data/
+data/*
+!data/demo-studio/
+data/demo-studio/*
 *.rl
 models/
 egress_audit.jsonl
@@ -17,4 +19,7 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-mydata/
+mydata/*
+!mydata/PUT_YOUR_DATA_HERE.md
+# the synthetic demo store is tracked so judges can open it directly
+!data/demo-studio/demo-studio.rl

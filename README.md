@@ -28,6 +28,25 @@ You save and like hundreds of posts and rarely go back to them. Second Brain rea
 
 **Private by default.** Your posts stay on your computer in one `.rl` file. Only tag names, task text and your messages go out, and every outbound request is checked and logged in `egress_audit.jsonl`. Post text leaves only if you preview it and agree.
 
+## How it uses Relate
+
+**Mode: single file.** Each profile is one embedded Relate store at `data/<profile>/<profile>.rl`, opened in-process through the `relate` Python package (`src/second_brain/store.py`). There is no database server and no credentials. The file survives restarts, so imports, interests, kept goals, verified claims, chat turns and auto-research schedules carry over between runs. Answered questions are skipped next time.
+
+**Why a single file:** a second brain has to remember across runs and stay on the owner's computer. One file per profile keeps profiles apart and is easy to back up, move or delete. It can still be mirrored to Neo4j or AuraDB with `push-neo4j` (`relate push`).
+
+**The store in this repo:** `data/demo-studio/demo-studio.rl` holds the synthetic demo-studio profile used in the video and screenshots (fictional posts, no personal data). Open it without building anything:
+
+```powershell
+uv run second-brain --profile demo-studio query "MATCH (c:InterestCluster) RETURN c.label, c.size ORDER BY c.size DESC LIMIT 5"
+```
+```powershell
+uv run second-brain --profile demo-studio serve
+```
+
+To rebuild it from the fixtures instead, run `uv run python fixtures/demo/build_demo_studio.py`. Your own profiles (for example `data/me/me.rl` from `second-brain start`) stay out of git.
+
+**What the graph holds:** `Activity` nodes (one per like or save) link to `Content`, `Topic` and `Cue` nodes. Shared cues form `InterestCluster`s, grouped by k-means into `InterestGroup`s with `SIMILAR_TO` links. Kept goals become `GoalCard` and `Question` nodes, and research writes `Claim -SUPPORTED_BY-> Source` with its `ResearchRun`. `ChatTurn`, `ContextSet`, `Inspiration`, `Feedback` and `AutoTask` nodes record chat, curation, A/B votes and standing tasks. Every read in the app is openCypher against this file.
+
 ## Set it up
 
 You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you) and, for live research and chat, a free Gemini API key from https://aistudio.google.com/apikey.
@@ -51,14 +70,21 @@ You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you) and,
    uv run second-brain --profile demo-studio serve --port 8770
    ```
    Open http://127.0.0.1:8770.
-4. **Use your own Instagram data.** In Instagram go to *Accounts Center → Your information and permissions → Download your information*, choose **HTML**, and include *Saved* and *Likes*. Unzip it outside this folder (or in `mydata/`, which is ignored), then:
+4. **Use your own data: drop it in `mydata/` and run one command.**
+   Put any of these in the `mydata/` folder (subfolders are fine):
+   - your Instagram export, as the downloaded **.zip** or the unzipped folder (Instagram → *Accounts Center → Your information and permissions → Download your information*, HTML or JSON, with *Saved* and *Likes*);
+   - **CSV, JSON or JSONL** files with one row per saved or liked post. Everyday column names work: `url`, `title`, `tags`, `date`, `caption`, `action`, `collection`.
+
    ```powershell
-   uv run second-brain --profile me import C:\path\to\instagram-export
+   uv run second-brain start
    ```
+   It imports everything in `mydata/`, builds the graph and interests, and opens http://127.0.0.1:8765. Run it again after adding files: rows already imported are skipped. To try it without your own data, first copy the sample in:
    ```powershell
-   uv run second-brain --profile me serve
+   Copy-Item fixtures\samples\simple-saves.csv mydata\
    ```
-   Open http://127.0.0.1:8765, go to **Topics & goals**, keep the goals you want, then press **Research** on a topic or open **Chat**.
+   Then go to **Topics & goals**, keep the goals you want, and press **Research** on a topic or open **Chat**.
+
+   Everything in `mydata/` except its instructions file ([`mydata/PUT_YOUR_DATA_HERE.md`](mydata/PUT_YOUR_DATA_HERE.md), which lists every accepted column) is git-ignored, so your data is never committed. Inside an Instagram export only the saved-posts, liked-posts and collections files are read; messages and account data are never opened. Other options: `--profile <name>` for a separate graph, `--folder <path>` to read another folder, `--no-serve` to import only.
 
 Your graph and pictures live in `data/<profile>/` (git-ignored). Delete that folder to remove everything.
 
