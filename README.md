@@ -15,6 +15,57 @@ flowchart TD
     H --> D
 ```
 
+## What it does
+
+You save and like hundreds of posts and rarely go back to them. Second Brain reads that activity and works on it for you:
+
+- **Finds your interests.** Posts that share tags are linked in a local Relate graph. Interests ("ikat + handloom", "generative art") come out on their own, and every one shows the posts behind it.
+- **Proposes goals and tasks.** Each interest suggests what you could learn or make. Nothing is researched until you keep it.
+- **Researches for you.** Kept tasks are researched on the public web with Gemini. A finding only counts as verified if it quotes its source word for word.
+- **Curates your taste.** Each topic finds openly licensed pictures in the style you save most (Openverse, Wikimedia Commons).
+- **Blends interests in chat.** Mix two or more interests and give them a task; the answer shows what each brings, where they meet, and the result.
+- **Auto-research.** Give a blend a standing task and the app keeps working on it every few hours while you are away.
+
+**Private by default.** Your posts stay on your computer in one `.rl` file. Only tag names, task text and your messages go out, and every outbound request is checked and logged in `egress_audit.jsonl`. Post text leaves only if you preview it and agree.
+
+## Set it up
+
+You need [uv](https://docs.astral.sh/uv/) (it installs Python 3.12 for you) and, for live research and chat, a free Gemini API key from https://aistudio.google.com/apikey.
+
+1. **Get the code and install.**
+   ```powershell
+   git clone https://github.com/AshwikManojTatineni/second-brain-relate.git
+   ```
+   ```powershell
+   cd second-brain-relate; uv sync --locked
+   ```
+2. **Add your key.** Copy the template and put your key after `GEMINI_API_KEY=`. `.env` is git-ignored; never commit it.
+   ```powershell
+   Copy-Item .env.example .env; notepad .env
+   ```
+3. **Try it without your data** (fictional demo profile, no key needed to browse):
+   ```powershell
+   uv run python fixtures/demo/build_demo_studio.py
+   ```
+   ```powershell
+   uv run second-brain --profile demo-studio serve --port 8770
+   ```
+   Open http://127.0.0.1:8770.
+4. **Use your own Instagram data.** In Instagram go to *Accounts Center → Your information and permissions → Download your information*, choose **HTML**, and include *Saved* and *Likes*. Unzip it outside this folder (or in `mydata/`, which is ignored), then:
+   ```powershell
+   uv run second-brain --profile me import C:\path\to\instagram-export
+   ```
+   ```powershell
+   uv run second-brain --profile me serve
+   ```
+   Open http://127.0.0.1:8765, go to **Topics & goals**, keep the goals you want, then press **Research** on a topic or open **Chat**.
+
+Your graph and pictures live in `data/<profile>/` (git-ignored). Delete that folder to remove everything.
+
+**Optional settings in `.env`:** `GEMINI_MODEL` (model name), `INGEST_TOKEN` (turns on the Muse connector at `/mcp` and the batch endpoint; use a long random value), `AUTO_RESEARCH=off` (stops the background scheduler), `SECOND_BRAIN_DATA` (where profiles are stored).
+
+**Muse connector (optional).** To let Muse read your taste profile, set `INGEST_TOKEN`, run `serve`, and expose only that port through a tunnel (for example `cloudflared tunnel --url http://127.0.0.1:8765`). Through a tunnel only `/mcp` and `/v1/activities/batch` answer, and both need the token; every page returns 403. Add the tunnel URL + `/mcp` as a custom connector in Muse with the token as the bearer key. Close the tunnel when you are done.
+
 ## Judge quick start (live Gemini path)
 
 You need [uv](https://docs.astral.sh/uv/) and your own Gemini API key from https://aistudio.google.com/apikey.
@@ -150,8 +201,6 @@ uv run second-brain --profile me push-neo4j --to .env --allow-private   # mirror
 
 `relate push` reads `NEO4J_URI`, `NEO4J_USERNAME`, `NEO4J_PASSWORD` and `NEO4J_DATABASE` from the env file. Use `neo4j://127.0.0.1:7687` for a local server, or the `neo4j+s://` URI of an AuraDB instance. Keep the export folder outside git (`mydata/` is ignored).
 
-**Observed on one real export:** 3,048 events (1,142 saves, 1,906 likes). 0 were rejected, 1,021 went to review (mostly likes with no caption), and import plus clustering took 54 s. The result was 21,642 repeat links, 147 interest clusters and 80 goal proposals. `push-neo4j` sent 87,321 rows to a local Neo4j 5 server in about 4 minutes.
-
 ## You decide: keep or decline, with a priority
 
 Suggested goals are optional. For each topic you have two choices: **Keep** it as a goal or **Decline** it. Nothing is researched until you keep it. A kept goal becomes an **approach guide** for that specific topic, with three cited research questions:
@@ -205,6 +254,22 @@ The Muse connector has the same pair: `get_topic_evidence` and `strip_from_topic
 Set `GOAL_SUGGESTIONS=off` in `.env` to stop suggestions entirely. A dismissed suggestion is not offered again. Archiving is recorded as an `ArchivedInterest` with its cues. A rebuild keeps the interest archived, and if clustering later forms a new cluster on the same cues (Jaccard >= 0.5), that cluster is archived too. Archived interests produce no goals and no research. Interests you create are never reshaped or marked stale by clustering. The Muse connector exposes the same controls: `confirm_goal` (keep), `dismiss_suggestion` (decline), `set_goal_priority`, `add_goal`, `ask_question`, `archive_interest`, `restore_interest`, `list_interests` and `get_interest_map`.
 
 **Observed on the same real export (scratch copy):** an owner goal on astrophotography linked 53 existing posts. Archiving the NFT interest (95 posts) held through a 44 s full rebuild. Dismissing the other 79 suggestions left 0 proposed after the rebuild. Restore brought the interest and its goal back.
+
+## Curated for your taste, and auto-research while you're away
+
+**Curated for your taste.** Each topic page finds openly licensed pictures in the style you save most. The search
+words are the topic's own tags, weighted by your saves (2) and likes (1). The strongest tag is paired with the next
+ones ("ikat pochampally", "ikat weaving"). Only those words leave the computer, after the same checks research uses;
+the page shows them before you press the button. Sources need no key: Openverse and Wikimedia Commons. Every picture
+keeps its license and credit, and its thumbnail is saved locally (`data/<profile>/inspiration/`). In Relate:
+`(InterestCluster)-[:INSPIRED_BY {score, matched}]->(Inspiration)-[:MATCHES]->(Cue)`. Code: `inspire.py`.
+
+**Auto-research.** In chat, give a blend a standing task ("keep finding artwork ideas for a textile exhibition"),
+how often (15 min to 12 h) and a daily cap. While the app runs, each run researches the blend's kept tasks that
+have no verified answer, refreshes its curated pictures, and answers the task in the chat from a new angle (it
+cycles through the blend's strongest tags). Runs never share post text. A failing step is recorded and the others
+still run; **Pause** stops it. The schedule lives in Relate as `(ContextSet)-[:AUTO]->(AutoTask)`, so it survives a
+restart. Set `AUTO_RESEARCH=off` to disable the scheduler. Code: `autopilot.py`.
 
 ## Interest map: k-means over your interests, traversable in Neo4j
 

@@ -42,7 +42,14 @@
   .ing a { color:var(--bad); text-decoration:none; margin-left:4px; }
   .part { margin-top:8px; padding:6px 10px; border-left:3px solid #cdd9f3; background:#fafbfe; border-radius:4px; } .part.meet { border-color:#e2c48a; } .part.result { border-color:var(--ok); }
   .refc { display:inline-block; font-size:12px; margin:3px 3px 0 0; padding:1px 7px; border:1px solid var(--line); border-radius:4px; text-decoration:none; color:var(--ink); background:#fff; }
-  svg.mmap text.ml { font:13px system-ui, sans-serif; fill:var(--ink); paint-order:stroke; stroke:#fff; stroke-width:3px; } svg.mmap .s { font-size:11px; fill:var(--mute); }
+  .pill{font-size:11px;font-weight:600;padding:1px 8px;border-radius:10px;background:#ececf0;color:#6e6e73;vertical-align:middle}
+.pill.on{background:#e3f4ea;color:#1f8a4c}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:10px}
+.icard{display:block;border:1px solid var(--line,#e4e4e7);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;background:#fff}
+.icard img{width:100%;height:150px;object-fit:cover;display:block;background:#f2f2f4}
+.icard .it{font-size:13px;font-weight:600;padding:6px 8px 0;line-height:1.3;max-height:34px;overflow:hidden}
+.icard .im{font-size:11px;color:#6e6e73;padding:2px 8px 6px;line-height:1.3}
+svg.mmap text.ml { font:13px system-ui, sans-serif; fill:var(--ink); paint-order:stroke; stroke:#fff; stroke-width:3px; } svg.mmap .s { font-size:11px; fill:var(--mute); }
   svg.mmap text.mb { font:600 14px system-ui, sans-serif; fill:var(--ink); } svg.mmap text.mc { font:600 13px system-ui, sans-serif; fill:#fff; } svg.mmap text.mc.s { fill:#cfd3da; font-weight:400; }
   svg.mmap .mn { cursor:pointer; } .mlegend { margin:4px 0; } .mdetail { background:#fafaf8; margin-top:8px; }
   svg.viz text { font:12px system-ui, sans-serif; fill:var(--ink); } svg.viz .vh { fill:var(--mute); font-weight:600; }
@@ -277,8 +284,32 @@ function renderTopicPage(id) {
       ${gs.length ? gs.map(g => `<div style="margin-top:8px">${GOALBLOCK(g, id)}</div>`).join("") : `<div class="row" style="margin-top:6px"><span class="mute">No goal.</span>
         ${slider(`st-${id}`, 50)}<button class="ghost" onclick="keepTopic('${id}')">Keep as goal</button></div>`}
       ${!gs.length && tasks.length ? "" : ""}</div>
-    <div class="card"><b>Network graph of your past activity</b><div id="tg-${id}"></div></div>`;
-  drawTopic(id);
+    <div class="card"><b>Network graph of your past activity</b><div id="tg-${id}"></div></div>
+    <div class="card"><b>Curated for your taste</b> <span class="mute">openly licensed pictures in the style you save most</span><div id="insp-${id}"></div></div>`;
+  drawTopic(id); drawInsp(id);
+}
+// ---- curated for your taste: pictures matching the topic's cues, weighted by your saves and likes
+const INSP = {};
+async function drawInsp(id, refresh) {
+  const el = $(`insp-${id}`); if (!el) return;
+  if (refresh) { el.querySelector(".ibtn")?.setAttribute("disabled", ""); $(`istat-${id}`).textContent = "Searching Openverse and Wikimedia Commons…"; }
+  if (!INSP[id] || refresh) {
+    const r = await fetch(`/api/interests/${encodeURIComponent(id)}/inspiration`, refresh ? {method: "POST"} : {});
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { el.innerHTML = `<div class="mute">${esc(j.detail || "failed")}</div>`; return; }
+    INSP[id] = j;
+  }
+  const d = INSP[id], terms = d.terms || [];
+  el.innerHTML = `<div class="mute" style="margin:6px 0">Your style here: ${terms.map(t => `<span class="chip">${esc(t.name)} <span class="mute">${t.saves ? t.saves + " saves" : "liked"}</span></span>`).join(" ")}</div>
+    <div class="row" style="gap:8px"><button class="act ibtn" onclick="drawInsp('${id}', true)">${d.items.length ? "Search again" : "Find designs like these"}</button>
+      <span class="mute" id="istat-${id}">Sends only these words: ${(d.queries || []).map(q => `“${esc(q)}”`).join(", ")}. No posts, titles or account details.</span></div>
+    ${(d.errors || []).length ? `<div class="mute">Some sources failed: ${esc(d.errors.join(", "))}</div>` : ""}
+    <div class="igrid">${d.items.map(i => `<a class="icard" href="${safeUrl(i.page)}" target="_blank" rel="noopener noreferrer">
+      <img src="${i.cached ? `/api/inspiration/${encodeURIComponent(i.id)}/thumb` : safeUrl(i.thumb)}" alt="${esc(i.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.icard').remove()">
+      <div class="it">${esc(i.title)}</div>
+      <div class="im">matches ${i.matched.map(m => `<b>${esc(m)}</b>`).join(", ")}</div>
+      <div class="im">${esc(i.license || "")}${i.creator ? " · " + esc(i.creator) : ""} · ${esc(i.source)}</div></a>`).join("")}</div>
+    ${d.items.length || refresh ? "" : '<div class="mute">Nothing found yet.</div>'}`;
 }
 async function fetchTopic(id) {
   const el = $(`tg-${id}`); if (el && !TG[id]) el.innerHTML = '<div class="mute">Loading the proof…</div>';
@@ -607,6 +638,43 @@ function allTags() {
   CAT.topics.forEach(tp => tp.tags.forEach(g => { (m[g.id] ||= {id: g.id, name: g.name, n: 0}).n += g.n; }));
   return Object.values(m).sort((a, b) => b.n - a.n);
 }
+// ---- auto-research: a standing instruction the app keeps working on while you are away
+let AUTO = null;
+const ago = iso => { if (!iso) return ""; const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+const until = iso => { if (!iso) return ""; const m = Math.round((Date.parse(iso) - Date.now()) / 60000);
+  return m <= 0 ? "now" : m < 60 ? `in ${m} min` : `in ${Math.round(m / 60)} h`; };
+async function drawAuto() {
+  const el = $("autocard"); if (!el || !LENS) return;
+  const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}/auto`); AUTO = r.ok ? await r.json() : {enabled: false};
+  const a = AUTO, on = !!a.enabled;
+  const every = a.every || 60;
+  el.innerHTML = `<div class="row"><b style="flex:1">Auto-research ${on ? '<span class="pill on">on</span>' : '<span class="pill">off</span>'}</b>
+      ${on ? `<button class="ghost sm" onclick="autoRun()">Run now</button><button class="ghost sm" onclick="autoStop()">Pause</button>` : ""}</div>
+    <div class="mute" style="margin:4px 0">Give your AI a standing task. While you are away or thinking about something else, it keeps researching this blend's topics, refreshes pictures in your style and answers your task from a new angle each run.</div>
+    <textarea id="autoin" rows="2" placeholder="e.g. keep finding exhibition ideas that join these interests" style="width:100%">${esc(a.instruction || "")}</textarea>
+    <div class="row" style="gap:8px;margin-top:4px"><span class="mute">every</span>
+      <select id="autoevery">${[15, 30, 60, 180, 720].map(m => `<option value="${m}" ${m === every ? "selected" : ""}>${m < 60 ? m + " min" : m / 60 + " h"}</option>`).join("")}</select>
+      <span class="mute">at most</span><input id="autocap" type="number" min="1" max="96" value="${a.cap || 12}" style="width:56px"><span class="mute">runs a day</span>
+      <button class="act sm" onclick="autoSave()">${on ? "Update" : "Start auto-research"}</button></div>
+    <div class="mute" id="autostat" style="margin-top:4px">${a.runs ? `${a.runs} runs so far · last ${ago(a.last_run)}${a.last_note ? ": " + esc(a.last_note) : ""}` : (on ? "" : "Sends your task and tag names to Gemini, kept task texts to research and tag words to open image sources. Never your post text.")}
+      ${on ? ` · next ${until(a.next_run)}` : ""}${a.last_error ? `<div style="color:var(--bad)">Last run: ${esc(a.last_error)}</div>` : ""}</div>`;
+}
+async function autoSave() {
+  const instruction = $("autoin").value.trim(); if (!instruction) { $("autostat").textContent = "Write what it should keep working on."; return; }
+  const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}/auto`, {method: "POST", headers: {"content-type": "application/json"},
+    body: JSON.stringify({instruction, every: +$("autoevery").value, cap: +$("autocap").value, enabled: true, start_now: !AUTO?.enabled})});
+  if (!r.ok) { $("autostat").textContent = (await r.json().catch(() => ({}))).detail || "failed"; return; }
+  drawAuto();
+}
+async function autoRun() {
+  $("autostat").textContent = "Running: researching, finding pictures, then answering your task…";
+  const r = await fetch(`/api/chat/${encodeURIComponent(LENS)}/auto/run`, {method: "POST"});
+  if (!r.ok) { $("autostat").textContent = (await r.json().catch(() => ({}))).detail || "failed"; return; }
+  MMAP = null; renderChat();
+}
+async function autoStop() { await fetch(`/api/chat/${encodeURIComponent(LENS)}/auto/stop`, {method: "POST"}); drawAuto(); }
+setInterval(() => { if (location.hash.startsWith("#/chat") && AUTO?.enabled && document.activeElement?.id !== "autoin") drawAuto(); }, 60000);
 async function renderChat(lensId) {
   await ensureCat();
   if (lensId) LENS = lensId;
@@ -643,6 +711,7 @@ async function renderChat(lensId) {
         || '<span class="mute">none: say what to focus on or avoid, and every answer here keeps to it</span>'}</div>
       <label class="row" style="margin-top:6px;gap:6px"><input type="checkbox" ${t.share_refs ? "checked" : ""} onchange="setShare(this.checked)">
         <span>Let the agent read my posts for this blend <span class="mute">(you see a preview of exactly what is sent before each message)</span></span></label></div>
+    <div class="card auto" id="autocard"><b>Auto-research</b> <span class="mute">loading…</span></div>
     <div class="row seg"><button class="${CVIEW === "visual" ? "on" : ""}" onclick="CVIEW='visual';renderChat()">Visual</button>
       <button class="${CVIEW === "thread" ? "on" : ""}" onclick="CVIEW='thread';renderChat()">Thread</button></div>
     <div id="cview">${CVIEW === "visual" ? `<div class="card"><div id="viz" class="mute">Drawing…</div></div>` : threadHtml(t)}</div>
@@ -650,7 +719,7 @@ async function renderChat(lensId) {
       <div class="row"><button class="act" onclick="sendChat()" ${CHATBUSY ? "disabled" : ""}>${t.share_refs ? "Preview what will be sent" : "Send"}</button>
       <span id="chatstat" class="mute">${t.share_refs ? "Your post text goes out only after you confirm the preview." : "Only tag names, public sources, your directions and your message are sent."}${myKey() ? " Using your own key." : ""}</span></div></div></div></div>
     <div id="pvdlg"></div>`;
-  renderPicker();
+  renderPicker(); drawAuto();
   if (CVIEW === "visual") drawViz(last, ings);
   else $("cview").querySelector(".thread")?.lastElementChild?.scrollIntoView({block: "nearest"});
   if (location.hash !== "#/chat/" + LENS) history.replaceState(null, "", "#/chat/" + encodeURIComponent(LENS));

@@ -10,6 +10,8 @@ from __future__ import annotations
 import hmac
 from contextlib import asynccontextmanager
 import json
+import os
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +37,12 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
+        from . import autopilot
+        halt = threading.Event()
+        if os.environ.get("AUTO_RESEARCH", "on").lower() != "off":
+            autopilot.start_scheduler(st, settings, halt)
         yield
+        halt.set()
         if store is None:
             st.close()
 
@@ -257,6 +264,26 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
         pv.pop("_allowed", None)
         return pv
 
+    from . import autopilot
+
+    @app.get("/api/chat/{lens_id}/auto")
+    def auto_get(lens_id: str) -> dict[str, Any]:
+        return _owner(lambda: autopilot.get(st, settings.profile, lens_id)) or {"enabled": False}
+
+    @app.post("/api/chat/{lens_id}/auto")
+    def auto_set(lens_id: str, body: dict[str, Any]) -> dict[str, Any]:
+        return _owner(lambda: autopilot.configure(
+            st, settings.profile, lens_id, body.get("instruction", ""), body.get("every", autopilot.DEFAULT_EVERY),
+            body.get("cap", autopilot.DEFAULT_CAP), bool(body.get("enabled", True)), bool(body.get("start_now", False))))
+
+    @app.post("/api/chat/{lens_id}/auto/run")
+    def auto_run(lens_id: str) -> dict[str, Any]:
+        return _owner(lambda: autopilot.run_once(st, settings, lens_id))
+
+    @app.post("/api/chat/{lens_id}/auto/stop")
+    def auto_stop(lens_id: str) -> dict[str, Any]:
+        return _owner(lambda: autopilot.stop(st, settings.profile, lens_id))
+
     @app.get("/api/chat/{lens_id}/map")
     def chat_map(lens_id: str, q: str = "") -> dict[str, Any]:
         """The blend as a mind map of your own activity; built locally, nothing is sent."""
@@ -324,6 +351,27 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
     @app.post("/api/interests/{ref}/strip")
     def strip_node(ref: str, body: dict[str, Any]) -> dict[str, Any]:
         return _owner(lambda: topic_graph.strip(st, settings.profile, ref, body.get("kind", ""), body.get("value", "")))
+
+    from . import inspire
+
+    @app.get("/api/interests/{ref}/inspiration")
+    def inspiration(ref: str) -> dict[str, Any]:
+        return _owner(lambda: inspire.read(st, settings.profile, ref))
+
+    @app.post("/api/interests/{ref}/inspiration")
+    def find_inspiration(ref: str) -> dict[str, Any]:
+        try:
+            return _owner(lambda: inspire.curate(st, settings, ref))
+        except egress.EgressBlocked as e:
+            raise HTTPException(409, f"not searched: {e}") from e
+
+    @app.get("/api/inspiration/{iid}/thumb")
+    def inspiration_thumb(iid: str) -> Response:
+        from fastapi.responses import FileResponse
+        p = inspire.thumb_path(settings, iid)
+        if not p:
+            raise HTTPException(404, "no local copy")
+        return FileResponse(p, headers={"Cache-Control": "max-age=86400"})
 
     @app.post("/api/strips/{strip_id}/undo")
     def undo_strip(strip_id: str) -> dict[str, Any]:
