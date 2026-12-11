@@ -26,6 +26,10 @@ from .taste import load_head
 MAX_BATCH_BYTES = 1_000_000
 
 
+PROXY_HEADERS = ("cf-connecting-ip", "x-forwarded-for", "x-forwarded-host", "x-real-ip", "forwarded")
+PUBLIC_PATHS = frozenset({"/mcp", "/v1/activities/batch"})
+
+
 def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
     st = store or Store(settings.store_path)
 
@@ -37,6 +41,15 @@ def create_app(settings: Settings, store: Store | None = None) -> FastAPI:
 
     app = FastAPI(title="Second Brain with Relate", docs_url=None, redoc_url=None, lifespan=lifespan)
     app.state.store = st
+
+    @app.middleware("http")
+    async def local_only_behind_a_proxy(request: Request, call_next):
+        # A tunnel (Cloudflare, ngrok, any reverse proxy) adds a forwarding header. Through one, only the
+        # token-checked connector endpoints answer; the owner's pages and API stay on this computer.
+        proxied = any(h in request.headers for h in PROXY_HEADERS)
+        if proxied and request.url.path not in PUBLIC_PATHS:
+            return JSONResponse({"detail": "only the Muse connector is reachable through a tunnel"}, status_code=403)
+        return await call_next(request)
 
     @app.get("/", response_class=HTMLResponse)
     def index() -> str:

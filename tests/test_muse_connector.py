@@ -101,3 +101,20 @@ def test_meta_html_export(tmp_path):
         rep = ingest.import_file(st, s.profile, tmp_path / "export")
         assert rep.accepted == 2 and rep.review >= 1
         assert "maker" not in json.dumps(st.query("MATCH (n) RETURN properties(n) AS p"), default=str)
+
+
+def test_tunnel_reaches_only_the_token_checked_endpoints(tmp_path):
+    """A request forwarded by a tunnel (Cloudflare, ngrok, any reverse proxy) may reach only /mcp and the batch
+    ingress, both of which check the token. The owner's pages and API stay on this computer."""
+    s = settings_for("private-muse", tmp_path)
+    s.ingest_token = "tok-muse-123456"
+    with Store(s.store_path) as st:
+        c = TestClient(create_app(s, st))
+        for proxy in ({"cf-connecting-ip": "203.0.113.9"}, {"x-forwarded-for": "203.0.113.9"},
+                      {"forwarded": "for=203.0.113.9"}):
+            for path in ("/", "/api/chat/catalog", "/api/goals"):
+                assert c.get(path, headers=proxy).status_code == 403, (proxy, path)
+            r = c.post("/mcp", json={"jsonrpc": "2.0", "id": 1, "method": "initialize"}, headers={**AUTH, **proxy})
+            assert r.status_code == 200
+            assert c.post("/mcp", json={}, headers=proxy).status_code == 401
+        assert c.get("/").status_code == 200  # direct local use is unchanged
